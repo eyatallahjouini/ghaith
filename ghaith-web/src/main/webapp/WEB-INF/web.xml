@@ -38,6 +38,15 @@
         <url-pattern>/api/*</url-pattern>
     </filter-mapping>
 
+    <!-- Toutes les JSP et les fragments inclus (.jspf) sont en UTF-8 -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+
     <session-config>
         <session-timeout>60</session-timeout>
         <cookie-config>
