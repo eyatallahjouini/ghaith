@@ -1,0 +1,696 @@
+{
+  "info": {
+    "name": "Ghaith - API REST",
+    "_postman_id": "8f0c2a4e-4b5d-4f7e-9a51-6a1d2c3b4e5f",
+    "description": "Ressource REST /api/dons (application web, Tomcat) et service de statistiques (Spring Boot).\nAuthentification HTTP Basic avec les comptes de démo. Lancer les requêtes dans l'ordre (Runner) : la requête 3 mémorise l'id du don créé.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "sarra@ghaith.tn",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{motDePasse}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/ghaith"
+    },
+    {
+      "key": "statsUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "motDePasse",
+      "value": "Ghaith@2026"
+    },
+    {
+      "key": "motDePasseAdmin",
+      "value": "Admin@2026"
+    },
+    {
+      "key": "donId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "API /api/dons (application web)",
+      "item": [
+        {
+          "name": "1. Lister les dons (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Réponse = tableau JSON\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Filtrer : dons validés à Tunis (GET + paramètres)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons?statut=VALIDE&ville=Tunis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "VALIDE"
+                },
+                {
+                  "key": "ville",
+                  "value": "Tunis"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tous VALIDE\", () => pm.response.json().forEach(d => pm.expect(d.statut).to.eql(\"VALIDE\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Créer un don (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Lot de couches bébé\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"6 paquets\",\n  \"vehiculeMinimum\": \"MOTO\",\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const don = pm.response.json();",
+                  "pm.collectionVariables.set(\"donId\", don.id);",
+                  "pm.test(\"Statut initial PROPOSE\", () => pm.expect(don.statut).to.eql(\"PROPOSE\"));",
+                  "pm.test(\"En-tête Location\", () => pm.response.to.have.header(\"Location\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Lire le don créé (GET /{id})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bon identifiant\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"donId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Modifier le don (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Lot de couches bébé (taille 3 et 4)\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"9 paquets\",\n  \"vehiculeMinimum\": \"MOTO\",\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Titre modifié\", () => pm.expect(pm.response.json().titre).to.include(\"taille 3 et 4\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Modifier le don d'un autre (PUT) → 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Lot de couches bébé (taille 3 et 4)\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"9 paquets\",\n  \"vehiculeMinimum\": \"MOTO\",\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "karim@ghaith.tn",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{motDePasse}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Karim n'est pas le donateur : la règle métier refuse."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Données invalides (POST) → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"\",\n  \"categorie\": \"MEUBLES\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message d'erreur\", () => pm.expect(pm.response.json().erreur).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Sans authentification → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Supprimer le don (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Lire le don supprimé → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Admin : voir tous les dons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons?statut=LITIGE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "LITIGE"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin@ghaith.tn",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{motDePasseAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Service B : statistiques (Spring Boot)",
+      "item": [
+        {
+          "name": "Dons par statut",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{statsUrl}}/api/stats/dons-par-statut",
+              "host": [
+                "{{statsUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "dons-par-statut"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Top bénévoles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{statsUrl}}/api/stats/top-transporteurs?limite=5",
+              "host": [
+                "{{statsUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "top-transporteurs"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Livrés par association et par mois",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{statsUrl}}/api/stats/livraisons-par-association?mois=12",
+              "host": [
+                "{{statsUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "livraisons-par-association"
+              ],
+              "query": [
+                {
+                  "key": "mois",
+                  "value": "12"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Résumé",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{statsUrl}}/api/stats/resume",
+              "host": [
+                "{{statsUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats",
+                "resume"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

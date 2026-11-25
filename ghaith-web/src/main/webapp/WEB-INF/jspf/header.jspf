@@ -1,0 +1,67 @@
+<%-- Ghaith : en-tete commun (inclus au debut de chaque JSP).
+     Chaque page commence par init.jspf, peut definir : pageTitle (titre de l'onglet) et menu (lien actif). --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
+<c:set var="u" value="${sessionScope.utilisateur}" />
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><c:out value="${empty pageTitle ? 'Ghaith' : pageTitle.concat(' · Ghaith')}" /></title>
+  <link rel="icon" href="${ctx}/assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="${ctx}/assets/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="${ctx}/assets/brand/apple-touch-icon.png">
+  <meta name="theme-color" content="#2F7F87">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Alexandria:wght@500&display=swap">
+  <link rel="stylesheet" href="${ctx}/assets/css/ghaith-brand.css">
+  <link rel="stylesheet" href="${ctx}/assets/css/ghaith-app.css">
+</head>
+<body>
+<header class="g-header">
+  <a class="g-brand" href="${ctx}/" aria-label="Ghaith, accueil">
+    <img src="${ctx}/assets/brand/ghaith-logo-horizontal.svg" alt="Ghaith غيث" height="40">
+  </a>
+  <nav class="g-nav" aria-label="Navigation principale">
+    <c:choose>
+      <c:when test="${not empty u and u.admin}">
+        <a href="${ctx}/admin" class="${menu == 'admin' ? 'actif' : ''}">Tableau de bord</a>
+        <a href="${ctx}/admin/dons" class="${menu == 'dons' ? 'actif' : ''}">Dons</a>
+        <a href="${ctx}/admin/associations" class="${menu == 'associations' ? 'actif' : ''}">Associations</a>
+        <a href="${ctx}/admin/beneficiaires" class="${menu == 'beneficiaires' ? 'actif' : ''}">Bénéficiaires</a>
+        <a href="${ctx}/admin/utilisateurs" class="${menu == 'utilisateurs' ? 'actif' : ''}">Comptes</a>
+        <a href="${ctx}/admin/statistiques" class="${menu == 'stats' ? 'actif' : ''}">Statistiques</a>
+      </c:when>
+      <c:when test="${not empty u}">
+        <a href="${ctx}/" class="${menu == 'accueil' ? 'actif' : ''}">Accueil</a>
+        <a href="${ctx}/dons" class="${menu == 'dons' ? 'actif' : ''}">Mes dons</a>
+        <a href="${ctx}/missions" class="${menu == 'missions' ? 'actif' : ''}">Missions</a>
+      </c:when>
+    </c:choose>
+    <c:choose>
+      <c:when test="${not empty u}">
+        <a href="${ctx}/notifications" class="cloche ${menu == 'notifications' ? 'actif' : ''}" aria-label="Notifications">
+          Notifications<c:if test="${nbNotifs > 0}"> <span class="pastille">${nbNotifs}</span></c:if>
+        </a>
+        <a href="${ctx}/profil" class="${menu == 'profil' ? 'actif' : ''}"><c:out value="${u.prenom}" /></a>
+        <a class="g-btn" href="${ctx}/logout">Déconnexion</a>
+      </c:when>
+      <c:otherwise>
+        <a href="${ctx}/inscription">S'inscrire</a>
+        <a class="g-btn" href="${ctx}/login">Connexion</a>
+      </c:otherwise>
+    </c:choose>
+  </nav>
+</header>
+<main class="g-main">
+<c:if test="${not empty sessionScope.flashSucces}">
+  <div class="alerte alerte-succes" role="status"><c:out value="${sessionScope.flashSucces}" /></div>
+  <c:remove var="flashSucces" scope="session" />
+</c:if>
+<c:if test="${not empty sessionScope.flashErreur}">
+  <div class="alerte alerte-erreur" role="alert"><c:out value="${sessionScope.flashErreur}" /></div>
+  <c:remove var="flashErreur" scope="session" />
+</c:if>
+<c:if test="${not empty erreur}">
+  <div class="alerte alerte-erreur" role="alert"><c:out value="${erreur}" /></div>
+</c:if>

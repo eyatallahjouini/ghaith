@@ -1,0 +1,117 @@
+package tn.ghaith.dao;
+
+import jakarta.persistence.TypedQuery;
+import tn.ghaith.model.CategorieDon;
+import tn.ghaith.model.Don;
+import tn.ghaith.model.StatutDon;
+
+import java.time.LocalDate;
+import java.util.*;
+
+/**
+ * Requetes JPQL sur les dons. Toutes les valeurs passent par des parametres nommes (:param),
+ * jamais par concatenation : c'est ce qui protege contre l'injection SQL.
+ */
+public class DonDao extends GenericDao<Don> {
+
+    public DonDao() {
+        super(Don.class);
+    }
+
+    /** Requete parametree n°1 : les dons d'un statut donne. */
+    public List<Don> parStatut(StatutDon statut) {
+        return em().createQuery(
+                "SELECT d FROM Don d WHERE d.statut = :statut ORDER BY d.dateCreation DESC", Don.class)
+            .setParameter("statut", statut)
+            .getResultList();
+    }
+
+    /** Requete parametree n°2 : les dons declares par un donateur. */
+    public List<Don> parDonateur(Long donateurId) {
+        return em().createQuery(
+                "SELECT d FROM Don d WHERE d.donateur.id = :id ORDER BY d.dateCreation DESC", Don.class)
+            .setParameter("id", donateurId)
+            .getResultList();
+    }
+
+    /**
+     * Requete parametree n°3, AVEC JOINTURE : les dons recus par une association
+     * (JOIN sur l'association, filtre sur sa ville et sur une liste de statuts).
+     */
+    public List<Don> parAssociation(Long associationId, Collection<StatutDon> statuts) {
+        return em().createQuery(
+                "SELECT d FROM Don d JOIN d.association a " +
+                "WHERE a.id = :assoc AND d.statut IN :statuts ORDER BY d.dateMaj DESC", Don.class)
+            .setParameter("assoc", associationId)
+            .setParameter("statuts", statuts)
+            .getResultList();
+    }
+
+    /** Jointure : les dons destines a un beneficiaire, retrouve par le jeton de son lien secret. */
+    public List<Don> parTokenBeneficiaire(String token) {
+        return em().createQuery(
+                "SELECT d FROM Don d JOIN d.beneficiaire b WHERE b.token = :token ORDER BY d.dateCreation DESC", Don.class)
+            .setParameter("token", token)
+            .getResultList();
+    }
+
+    /**
+     * Les dons valides qu'un benevole peut transporter : pas les siens,
+     * et filtrables par ville.
+     */
+    public List<Don> disponiblesPour(Long utilisateurId, String ville) {
+        StringBuilder jpql = new StringBuilder(
+            "SELECT d FROM Don d JOIN FETCH d.association a " +
+            "WHERE d.statut = :statut AND d.donateur.id <> :moi");
+        if (ville != null && !ville.isBlank()) jpql.append(" AND LOWER(d.ville) = LOWER(:ville)");
+        jpql.append(" ORDER BY d.dateLimite ASC NULLS LAST, d.dateCreation ASC");
+
+        TypedQuery<Don> q = em().createQuery(jpql.toString(), Don.class)
+            .setParameter("statut", StatutDon.VALIDE)
+            .setParameter("moi", utilisateurId);
+        if (ville != null && !ville.isBlank()) q.setParameter("ville", ville.trim());
+        return q.getResultList();
+    }
+
+    /** Recherche multi-criteres de l'administrateur (chaque critere est optionnel). */
+    public List<Don> rechercher(StatutDon statut, CategorieDon categorie, String ville, String motCle) {
+        StringBuilder jpql = new StringBuilder("SELECT d FROM Don d JOIN FETCH d.donateur u WHERE 1 = 1");
+        Map<String, Object> params = new HashMap<>();
+        if (statut != null) { jpql.append(" AND d.statut = :statut"); params.put("statut", statut); }
+        if (categorie != null) { jpql.append(" AND d.categorie = :categorie"); params.put("categorie", categorie); }
+        if (ville != null && !ville.isBlank()) { jpql.append(" AND LOWER(d.ville) = LOWER(:ville)"); params.put("ville", ville.trim()); }
+        if (motCle != null && !motCle.isBlank()) {
+            jpql.append(" AND (LOWER(d.titre) LIKE :mot OR LOWER(d.description) LIKE :mot OR LOWER(u.nom) LIKE :mot)");
+            params.put("mot", "%" + motCle.trim().toLowerCase() + "%");
+        }
+        jpql.append(" ORDER BY d.dateCreation DESC");
+        TypedQuery<Don> q = em().createQuery(jpql.toString(), Don.class);
+        params.forEach(q::setParameter);
+        return q.getResultList();
+    }
+
+    /** Dons encore en attente dont la date limite est depassee. */
+    public List<Don> aExpirer(LocalDate aujourdhui) {
+        return em().createQuery(
+                "SELECT d FROM Don d WHERE d.statut IN :statuts AND d.dateLimite < :jour", Don.class)
+            .setParameter("statuts", EnumSet.of(StatutDon.PROPOSE, StatutDon.VALIDE))
+            .setParameter("jour", aujourdhui)
+            .getResultList();
+    }
+
+    /** Nombre de dons par statut (tableau de bord admin). */
+    public Map<StatutDon, Long> compterParStatut() {
+        Map<StatutDon, Long> resultat = new EnumMap<>(StatutDon.class);
+        for (StatutDon s : StatutDon.values()) resultat.put(s, 0L);
+        List<Object[]> lignes = em().createQuery(
+                "SELECT d.statut, COUNT(d) FROM Don d GROUP BY d.statut", Object[].class)
+            .getResultList();
+        for (Object[] l : lignes) resultat.put((StatutDon) l[0], (Long) l[1]);
+        return resultat;
+    }
+
+    /** Pour l'API REST : liste filtrable par statut et par ville. */
+    public List<Don> lister(StatutDon statut, String ville) {
+        return rechercher(statut, null, ville, null);
+    }
+}

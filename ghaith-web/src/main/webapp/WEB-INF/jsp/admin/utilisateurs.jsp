@@ -1,0 +1,34 @@
+<%@ include file="/WEB-INF/jspf/init.jspf" %>
+<c:set var="pageTitle" value="Comptes" />
+<c:set var="menu" value="utilisateurs" />
+<%@ include file="/WEB-INF/jspf/header.jspf" %>
+
+<h1>Comptes utilisateurs</h1>
+
+<div class="table-wrap carte" style="padding:0">
+  <table>
+    <tr><th>Nom</th><th>Email</th><th>Téléphone</th><th>Ville</th><th>Profil</th><th>Véhicules</th><th>État</th><th></th></tr>
+    <c:forEach var="x" items="${utilisateurs}">
+      <tr>
+        <td><c:out value="${x.nomComplet}" /></td>
+        <td class="small"><c:out value="${x.email}" /></td>
+        <td class="small"><c:out value="${x.telephone}" /></td>
+        <td><c:out value="${x.ville}" /></td>
+        <td><span class="badge ${x.admin ? 'badge-ko' : 'badge-info'}">${x.role.libelle}</span></td>
+        <td class="small"><c:forEach var="v" items="${x.vehicules}"><c:if test="${v.actif}">${v.type.libelle} </c:if></c:forEach></td>
+        <td><span class="badge ${x.actif ? 'badge-ok' : 'badge-neutre'}">${x.actif ? 'Actif' : 'Désactivé'}</span></td>
+        <td>
+          <c:if test="${x.id != moi.id}">
+            <form method="post" action="${ctx}/admin/utilisateurs">
+              <input type="hidden" name="csrf" value="${csrf}">
+              <input type="hidden" name="id" value="${x.id}">
+              <button class="btn btn-secondaire btn-petit" type="submit">${x.actif ? 'Désactiver' : 'Réactiver'}</button>
+            </form>
+          </c:if>
+        </td>
+      </tr>
+    </c:forEach>
+  </table>
+</div>
+
+<%@ include file="/WEB-INF/jspf/footer.jspf" %>

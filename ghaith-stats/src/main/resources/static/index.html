@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghaith · service de statistiques</title>
+  <style>
+    body { margin: 0; font-family: "Lexend", system-ui, sans-serif; background: #F6FAFA; color: #2B3A42; }
+    main { max-width: 760px; margin: 40px auto; padding: 0 20px; }
+    .carte { background: #fff; border: 1px solid #DCE8E9; border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+    h1 { margin-top: 0; } code { background: #eef3f3; padding: 2px 6px; border-radius: 6px; }
+    a { color: #2F7F87; } li { margin: 8px 0; }
+    .pastille { display: inline-block; background: #9ED2D6; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="carte">
+    <span class="pastille">Service B · Spring Boot · lecture seule</span>
+    <h1>Ghaith · statistiques</h1>
+    <p>Ce service est indépendant de l'application web (Tomcat). Il lit la même base PostgreSQL avec des
+       connexions en lecture seule et renvoie du JSON.</p>
+    <ul>
+      <li><a href="api/stats/dons-par-statut">/api/stats/dons-par-statut</a> : nombre de dons par statut</li>
+      <li><a href="api/stats/top-transporteurs?limite=5">/api/stats/top-transporteurs?limite=5</a> : bénévoles ayant le plus livré</li>
+      <li><a href="api/stats/livraisons-par-association?mois=12">/api/stats/livraisons-par-association?mois=12</a> : dons livrés par association et par mois</li>
+      <li><a href="api/stats/resume">/api/stats/resume</a> : chiffres clés</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
