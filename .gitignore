@@ -6,3 +6,5 @@ target/
 out/
 .DS_Store
 Thumbs.db
+database/pgdata/
+database/postgres.log

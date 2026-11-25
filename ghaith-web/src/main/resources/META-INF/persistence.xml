@@ -22,7 +22,7 @@
         <properties>
             <!-- Connexion PostgreSQL (surchargeable par les variables d'environnement GHAITH_DB_URL / GHAITH_DB_USER / GHAITH_DB_PASSWORD) -->
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/ghaith"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5433/ghaith"/>
             <property name="jakarta.persistence.jdbc.user" value="ghaith"/>
             <property name="jakarta.persistence.jdbc.password" value="ghaith"/>
 
