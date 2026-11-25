@@ -23,15 +23,11 @@ E:\Ghaith
 | JDK | 17 (Temurin) | `C:\Program Files\Eclipse Adoptium\jdk-17...` |
 | Maven | 3.10 | `E:\outils jee\apache-maven-3.10.0-bin\...` |
 | Tomcat | 10.1.61 (jakarta.*) | `E:\outils jee\apache-tomcat-10.1.61` |
-| PostgreSQL | 16 | service `PostgreSQL_For_Odoo`, port 5432 |
+| PostgreSQL | 16 | binaires d'Odoo, base Ghaith dédiée sur le port 5433 |
 
-## 1. Créer la base (une seule fois)
+## 1. La base de données
 
-```powershell
-& 'E:\Program Files (x86)\PostgreSQL\bin\psql.exe' -U openpg -h localhost -d postgres -c "CREATE ROLE ghaith LOGIN PASSWORD 'ghaith';" -c "CREATE DATABASE ghaith OWNER ghaith;"
-```
-
-Les tables sont créées automatiquement par Hibernate au premier démarrage, puis les données de démonstration sont chargées.
+Ghaith a sa propre base PostgreSQL 16 (port **5433**, utilisateur `ghaith` / mot de passe `ghaith`), séparée de celle d'Odoo. Ses fichiers sont dans `database\pgdata`. Les scripts de lancement la démarrent automatiquement. Les tables sont créées par Hibernate au premier démarrage, puis les données de démonstration sont chargées.
 
 ## 2. Lancer l'application web
 
@@ -70,7 +66,7 @@ Lien secret d'un bénéficiaire (Famille Hamdi) : http://localhost:8080/ghaith/b
 Remettre la base à zéro (puis redémarrer Tomcat) :
 
 ```powershell
-$env:PGPASSWORD='ghaith'; & 'E:\Program Files (x86)\PostgreSQL\bin\psql.exe' -U ghaith -h localhost -d ghaith -f database\reset.sql
+$env:PGPASSWORD='ghaith'; & 'E:\Program Files (x86)\PostgreSQL\bin\psql.exe' -U ghaith -h localhost -p 5433 -d ghaith -f database\reset.sql
 ```
 
 ## Où trouver chaque exigence du cahier des charges
