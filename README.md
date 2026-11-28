@@ -1,18 +1,19 @@
 # Ghaith (غيث) · dons en nature et transport solidaire
 
-Projet Java EE : une application web (Servlets, JSP/JSTL, JPA) et un service Spring Boot indépendant de statistiques, sur la même base PostgreSQL.
+Projet Java EE : une application web (Servlets, JSP/JSTL, JPA, services REST JAX-RS) et un service Spring Boot indépendant de statistiques, sur la même base PostgreSQL.
 
-Un **donateur** déclare un don (photo, adresse, téléphone). L'**administrateur** le valide et choisit l'association partenaire et le bénéficiaire. Un **bénévole** qui a un véhicule accepte la mission, photographie la récupération puis la livraison. Le **bénéficiaire** (sans compte, avec un lien secret) scanne le QR code à usage unique du bénévole pour confirmer la réception.
+Un **donateur** déclare un don (photo, poids en kg, gouvernorat, adresse, téléphone). L'**administrateur** le valide et choisit l'association partenaire et le bénéficiaire. Un **bénévole** du **même gouvernorat**, dont le véhicule peut porter le poids du don, accepte la mission, photographie la récupération puis la livraison. Le **bénéficiaire** (sans compte, avec un lien secret) confirme la réception en scannant le QR code à usage unique du bénévole, ou en saisissant le **code à 6 chiffres** affiché à côté. S'il signale « Non reçu », le bénévole est **suspendu** jusqu'à la décision de l'administrateur.
 
 ## Contenu du dossier
 
 ```
 E:\Ghaith
-├── ghaith-web/        Application A : Servlets + JSP + JPA (Tomcat 10.1, port 8080)
+├── ghaith-web/        Application A : Servlets + JSP + JPA + JAX-RS (Tomcat 10.1, port 8080)
+├── ghaith-web-v2/     Nouvelle interface (mêmes classes Java que ghaith-web, autres JSP) : /ghaith-v2
 ├── ghaith-stats/      Service B : Spring Boot, statistiques en lecture seule (port 8081)
 ├── postman/           Collection Postman (API /api/dons + statistiques)
 ├── database/          reset.sql (remettre la base à zéro)
-├── scripts/           demarrer-web.ps1, demarrer-stats.ps1
+├── scripts/           demarrer-web.ps1, demarrer-web-v2.ps1, demarrer-stats.ps1, tester-postman.js
 └── docs/logo-kit/     Logos, favicons et couleurs Ghaith
 ```
 
@@ -55,15 +56,26 @@ Mots de passe de test, uniquement pour la démo.
 |---|---|---|
 | admin@ghaith.tn | Admin@2026 | Administrateur |
 | sarra@ghaith.tn | Ghaith@2026 | Donatrice (Tunis) |
-| youssef@ghaith.tn | Ghaith@2026 | Bénévole, camionnette (Tunis) |
-| amira@ghaith.tn | Ghaith@2026 | Donatrice et bénévole, voiture (Sfax) |
-| mehdi@ghaith.tn | Ghaith@2026 | Bénévole, voiture (Sousse) |
+| youssef@ghaith.tn | Ghaith@2026 | Bénévole, camionnette 1000 kg (Tunis) |
+| karim@ghaith.tn | Ghaith@2026 | Bénévole, moto 30 kg (Tunis) |
+| amira@ghaith.tn | Ghaith@2026 | Donatrice et bénévole, voiture 250 kg (Sfax) |
+| walid@ghaith.tn | Ghaith@2026 | Bénévole, camionnette 1200 kg (Sfax) |
 | ines@ghaith.tn | Ghaith@2026 | Donatrice (Sousse) |
-| karim@ghaith.tn | Ghaith@2026 | Bénévole, moto (Tunis) |
+| mehdi@ghaith.tn | Ghaith@2026 | Bénévole, voiture 350 kg (Sousse), **suspendu** (litige « Déambulateur » à résoudre par l'admin) |
 
-Lien secret d'un bénéficiaire (Famille Hamdi) : http://localhost:8080/ghaith/beneficiaire?t=demo-famille-hamdi-7Qm2xL9pR4vT8sK1
+Les mots de passe sont stockés hachés avec BCrypt (`$2a$12$...`).
 
-Remettre la base à zéro (puis redémarrer Tomcat) :
+Liens secrets de bénéficiaires :
+- Famille Hamdi (reçoit la « Machine à laver », livrée, à confirmer) : http://localhost:8080/ghaith/beneficiaire?t=demo-famille-hamdi-7Qm2xL9pR4vT8sK1
+- Foyer d'El Omrane : http://localhost:8080/ghaith/beneficiaire?t=demo-foyer-el-omrane-3Hc6nW1yZ5bJ2dF0
+
+Tester l'API sans Postman (Node, rien à installer ; base fraîchement remise à zéro) :
+
+```powershell
+node scripts\tester-postman.js http://localhost:8080/ghaith http://localhost:8081
+```
+
+Remettre la base à zéro (puis redémarrer Tomcat) — **obligatoire une fois** après cette mise à jour, car de nouvelles colonnes obligatoires ont été ajoutées (poids, gouvernorat, capacité, suspendu) :
 
 ```powershell
 $env:PGPASSWORD='ghaith'; & 'E:\Program Files (x86)\PostgreSQL\bin\psql.exe' -U ghaith -h localhost -p 5433 -d ghaith -f database\reset.sql
@@ -75,14 +87,16 @@ $env:PGPASSWORD='ghaith'; & 'E:\Program Files (x86)\PostgreSQL\bin\psql.exe' -U 
 |---|---|
 | ≥ 4 entités JPA liées | `ghaith-web/src/main/java/tn/ghaith/model` : 9 entités (Utilisateur, Don, Photo, Vehicule, Mission, Beneficiaire, AssociationPartenaire, Notification, Historique) |
 | ≥ 3 requêtes JPQL paramétrées dont une jointure | `dao/DonDao.java` (`parStatut`, `parDonateur`, `parAssociation` avec `JOIN`, `parTokenBeneficiaire`), `dao/MissionDao.java` (`parTransporteur` avec `JOIN FETCH`) |
-| ≥ 3 servlets | `web/` : 12 servlets (Accueil, Connexion, Inscription, Don, Mission, Admin, Profil, Notification, Photo, Confirmation, Beneficiaire, DonApi) |
+| ≥ 3 servlets | `web/` : 12 servlets (Accueil, Connexion, Déconnexion, Inscription, Don, Mission, Admin, Profil, Notification, Photo, Confirmation, Beneficiaire) |
 | JSP + JSTL | `src/main/webapp/WEB-INF/jsp` (pages cachées dans WEB-INF : on passe toujours par une servlet) |
 | Filtre d'authentification, 2 profils | `web/filter/AuthFilter.java` (pages, `/admin/*` réservé à ADMIN), `web/filter/ApiAuthFilter.java` (API, HTTP Basic) |
-| Ressource REST complète `/api/dons` | `web/api/DonApiServlet.java` : GET liste, GET /{id}, POST, PUT /{id}, DELETE /{id}, JSON avec Jackson |
-| Collection Postman | `postman/Ghaith.postman_collection.json` (11 requêtes avec tests automatiques) |
+| Services REST **JAX-RS** `/api/dons` | Jersey 3.1 : `web/api/ApiRest.java` (`@ApplicationPath("/api")`), `web/api/DonRessource.java` (`@Path("/dons")` : GET liste ?statut=&gouvernorat=, GET /{id}, POST → 201 + Location, PUT /{id}, DELETE /{id} → 204, POST /{id}/mission), JSON avec Jackson (`JacksonConfig`, `DonDto`), erreurs JSON 400/401/403/404/409 via `MetierExceptionMapper` et `ErreurApiMapper` |
+| Collection Postman | `postman/Ghaith.postman_collection.json` (17 requêtes API + 4 statistiques, tests automatiques) ; `scripts/tester-postman.js` l'exécute sans Postman |
+| Transactions | `dao/JpaUtil.tx(...)` (commit / rollback), une transaction par méthode de `DonService` |
+| Concurrence | `DonService.accepterMission` : verrou pessimiste `refresh(don, PESSIMISTIC_WRITE)` (SELECT … FOR UPDATE) puis revérification du statut ; `@Version` sur `Don` (verrou optimiste) → 409 si deux acceptations simultanées |
 | Service Spring Boot indépendant, même base | `ghaith-stats/` : dons par statut, top bénévoles, livrés par association et par mois, résumé |
-| Règles métier | `service/DonService.java` + `model/StatutDon.java` (transitions autorisées) |
-| Sécurité | mots de passe PBKDF2 salés (`PasswordUtil`), jeton CSRF sur chaque formulaire, nouvelle session à la connexion, requêtes paramétrées, `c:out` contre le XSS, liens secrets et QR codes aléatoires de 256 bits |
+| Règles métier | `service/DonService.java` + `model/StatutDon.java` (transitions autorisées) ; zone = gouvernorat (`model/Gouvernorat`, 24 valeurs, `DonDao.disponiblesPour` + `accepterMission`) ; poids du don ≤ capacité du véhicule (`DonService.peutPorter`) ; plaque tunisienne `123 TU 4567` unique (`Validation.immatriculation`) ; code court à 6 chiffres (`Mission.codeCourt`, `DonService.confirmerParCode`) ; suspension du transporteur en cas de litige (`Utilisateur.suspendu`, `DonService.ouvrirLitige` / `resoudreLitige`) |
+| Sécurité | mots de passe **BCrypt** (jBCrypt, coût 12, `PasswordUtil`), jeton CSRF sur chaque formulaire, nouvelle session à la connexion, requêtes paramétrées, `c:out` contre le XSS, liens secrets et QR codes aléatoires de 256 bits, code court vérifié seulement depuis le lien secret du bénéficiaire |
 
 ## Cycle de vie d'un don
 
@@ -95,3 +109,5 @@ PROPOSÉ ──► VALIDÉ ──► AFFECTÉ ──► RÉCUPÉRÉ ──► LI
 ```
 
 Seule la méthode `DonService.changerStatut` modifie un statut : elle vérifie que la transition est autorisée et écrit une ligne dans l'historique.
+
+Passage en LITIGE (« Non reçu ») : le transporteur est suspendu (`suspendu = true`), l'admin et le transporteur reçoivent une notification. Quand l'admin clôt le litige, la suspension est levée (s'il n'a pas d'autre litige ouvert).
