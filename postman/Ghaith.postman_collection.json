@@ -2,7 +2,7 @@
   "info": {
     "name": "Ghaith - API REST",
     "_postman_id": "8f0c2a4e-4b5d-4f7e-9a51-6a1d2c3b4e5f",
-    "description": "Ressource REST /api/dons (application web, Tomcat) et service de statistiques (Spring Boot).\nAuthentification HTTP Basic avec les comptes de démo. Lancer les requêtes dans l'ordre (Runner) : la requête 3 mémorise l'id du don créé.",
+    "description": "Ressource REST JAX-RS /api/dons (application web, Tomcat + Jersey) et service de statistiques (Spring Boot).\nAuthentification HTTP Basic avec les comptes de démo. Lancer les requêtes dans l'ordre (Runner) sur une base fraîchement remise à zéro : la requête 3 mémorise l'id du don créé, la 12 choisit les dons utilisés par 13 à 16.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -39,6 +39,14 @@
     },
     {
       "key": "donId",
+      "value": ""
+    },
+    {
+      "key": "donLeger",
+      "value": ""
+    },
+    {
+      "key": "donLourd",
       "value": ""
     }
   ],
@@ -81,7 +89,7 @@
           ]
         },
         {
-          "name": "2. Filtrer : dons validés à Tunis (GET + paramètres)",
+          "name": "2. Filtrer : dons validés du gouvernorat de Tunis (GET + paramètres)",
           "request": {
             "method": "GET",
             "header": [
@@ -91,7 +99,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/dons?statut=VALIDE&ville=Tunis",
+              "raw": "{{baseUrl}}/api/dons?statut=VALIDE&gouvernorat=TUNIS",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -105,8 +113,8 @@
                   "value": "VALIDE"
                 },
                 {
-                  "key": "ville",
-                  "value": "Tunis"
+                  "key": "gouvernorat",
+                  "value": "TUNIS"
                 }
               ]
             }
@@ -118,7 +126,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Tous VALIDE\", () => pm.response.json().forEach(d => pm.expect(d.statut).to.eql(\"VALIDE\")));"
+                  "pm.test(\"Tous VALIDE\", () => pm.response.json().forEach(d => pm.expect(d.statut).to.eql(\"VALIDE\")));",
+                  "pm.test(\"Tous du gouvernorat TUNIS\", () => pm.response.json().forEach(d => pm.expect(d.gouvernorat).to.eql(\"TUNIS\")));"
                 ]
               }
             }
@@ -150,7 +159,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titre\": \"Lot de couches bébé\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"6 paquets\",\n  \"vehiculeMinimum\": \"MOTO\",\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
+              "raw": "{\n  \"titre\": \"Lot de couches bébé\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"6 paquets\",\n  \"poidsKg\": 4,\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"gouvernorat\": \"TUNIS\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -168,7 +177,8 @@
                   "const don = pm.response.json();",
                   "pm.collectionVariables.set(\"donId\", don.id);",
                   "pm.test(\"Statut initial PROPOSE\", () => pm.expect(don.statut).to.eql(\"PROPOSE\"));",
-                  "pm.test(\"En-tête Location\", () => pm.response.to.have.header(\"Location\"));"
+                  "pm.test(\"En-tête Location\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.test(\"Poids enregistré\", () => pm.expect(don.poidsKg).to.eql(4));"
                 ]
               }
             }
@@ -236,7 +246,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titre\": \"Lot de couches bébé (taille 3 et 4)\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"9 paquets\",\n  \"vehiculeMinimum\": \"MOTO\",\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
+              "raw": "{\n  \"titre\": \"Lot de couches bébé (taille 3 et 4)\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"9 paquets\",\n  \"poidsKg\": 4,\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"gouvernorat\": \"TUNIS\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -284,7 +294,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titre\": \"Lot de couches bébé (taille 3 et 4)\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"9 paquets\",\n  \"vehiculeMinimum\": \"MOTO\",\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
+              "raw": "{\n  \"titre\": \"Lot de couches bébé (taille 3 et 4)\",\n  \"description\": \"Paquets neufs, taille 3\",\n  \"categorie\": \"AUTRE\",\n  \"quantite\": \"9 paquets\",\n  \"poidsKg\": 4,\n  \"adresseRecuperation\": \"15 rue d'Alger\",\n  \"gouvernorat\": \"TUNIS\",\n  \"telephoneContact\": \"22111222\",\n  \"dateLimite\": \"2027-02-28\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -346,7 +356,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titre\": \"\",\n  \"categorie\": \"MEUBLES\",\n  \"ville\": \"Tunis\",\n  \"telephoneContact\": \"123\"\n}",
+              "raw": "{\n  \"titre\": \"\",\n  \"categorie\": \"MEUBLES\",\n  \"gouvernorat\": \"TUNIS\",\n  \"telephoneContact\": \"123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -520,6 +530,372 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Bénévole : dons validés visibles (zone = son gouvernorat)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons?statut=VALIDE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "VALIDE"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "youssef@ghaith.tn",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{motDePasse}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Youssef (Tunis) ne voit que les dons validés de Tunis. On mémorise un don léger (≤ 30 kg) et un don lourd (> 30 kg)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const dons = pm.response.json();",
+                  "pm.test(\"Uniquement Tunis\", () => dons.forEach(d => pm.expect(d.gouvernorat).to.eql(\"TUNIS\")));",
+                  "const leger = dons.find(d => d.poidsKg <= 30), lourd = dons.find(d => d.poidsKg > 30);",
+                  "pm.test(\"Un don léger et un don lourd existent\", () => { pm.expect(leger).to.be.an(\"object\"); pm.expect(lourd).to.be.an(\"object\"); });",
+                  "pm.collectionVariables.set(\"donLeger\", leger.id);",
+                  "pm.collectionVariables.set(\"donLourd\", lourd.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Capacité : moto 30 kg sur un don lourd → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donLourd}}/mission",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donLourd}}",
+                "mission"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "karim@ghaith.tn",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{motDePasse}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Karim n'a qu'une moto de 30 kg : la règle de capacité refuse."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le poids\", () => pm.expect(pm.response.json().erreur).to.include(\"kg\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. Zone : bénévole de Sfax sur un don de Tunis → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donLeger}}/mission",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donLeger}}",
+                "mission"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "walid@ghaith.tn",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{motDePasse}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Walid habite Sfax : il ne peut pas transporter un don de Tunis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message sur le gouvernorat\", () => pm.expect(pm.response.json().erreur).to.include(\"gouvernorat\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. Accepter le transport (POST /{id}/mission) → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donLeger}}/mission",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donLeger}}",
+                "mission"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "youssef@ghaith.tn",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{motDePasse}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Don affecté\", () => pm.expect(pm.response.json().statut).to.eql(\"AFFECTE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16. Deuxième acceptation du même don → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons/{{donLeger}}/mission",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons",
+                "{{donLeger}}",
+                "mission"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "karim@ghaith.tn",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{motDePasse}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Le don est déjà pris : conflit (même résultat si les deux clics arrivent en même temps, grâce au verrou)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17. JSON mal formé → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"titre\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur en JSON\", () => pm.expect(pm.response.json().statut).to.eql(400));"
                 ]
               }
             }

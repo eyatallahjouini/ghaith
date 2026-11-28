@@ -8,7 +8,7 @@ $tomcat = if ($env:CATALINA_HOME) { $env:CATALINA_HOME } else { "E:\outils jee\a
 
 Write-Host "1/3 Compilation (mvn package)..." -ForegroundColor Cyan
 Push-Location "$racine\ghaith-web"
-mvn -q -B package -DskipTests
+mvn -q -B clean package -DskipTests
 Pop-Location
 
 Write-Host "2/3 Deploiement dans $tomcat\webapps ..." -ForegroundColor Cyan
