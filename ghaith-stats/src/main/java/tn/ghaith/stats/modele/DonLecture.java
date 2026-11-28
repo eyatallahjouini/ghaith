@@ -25,7 +25,8 @@ public class DonLecture {
 
     private String categorie;
 
-    private String ville;
+    /** Gouvernorat (TUNIS, SFAX...) : colonne renommee dans l'application web. */
+    private String gouvernorat;
 
     private LocalDateTime dateCreation;
 
@@ -37,7 +38,7 @@ public class DonLecture {
     public String getTitre() { return titre; }
     public String getStatut() { return statut; }
     public String getCategorie() { return categorie; }
-    public String getVille() { return ville; }
+    public String getGouvernorat() { return gouvernorat; }
     public LocalDateTime getDateCreation() { return dateCreation; }
     public AssociationLecture getAssociation() { return association; }
 }

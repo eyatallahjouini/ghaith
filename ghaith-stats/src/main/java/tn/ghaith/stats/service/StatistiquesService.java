@@ -61,7 +61,7 @@ public class StatistiquesService {
 
     // ------------------------------------------------------------------ 2. Top benevoles
 
-    public record Transporteur(Long id, String nom, String ville, long livraisons) { }
+    public record Transporteur(Long id, String nom, String gouvernorat, long livraisons) { }
 
     public List<Transporteur> topTransporteurs(int limite) {
         int n = Math.max(1, Math.min(limite, 50));

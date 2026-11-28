@@ -18,10 +18,11 @@ public class UtilisateurLecture {
 
     private String prenom;
 
-    private String ville;
+    /** Gouvernorat (TUNIS, SFAX...) : colonne renommee dans l'application web. */
+    private String gouvernorat;
 
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public String getPrenom() { return prenom; }
-    public String getVille() { return ville; }
+    public String getGouvernorat() { return gouvernorat; }
 }

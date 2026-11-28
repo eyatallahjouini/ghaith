@@ -13,12 +13,12 @@ public interface MissionLectureRepository extends Repository<MissionLecture, Lon
 
     /**
      * Classement des benevoles par nombre de livraisons confirmees.
-     * Jointures mission -> transporteur et mission -> don. Ligne = [id, prenom, nom, ville, nombre].
+     * Jointures mission -> transporteur et mission -> don. Ligne = [id, prenom, nom, gouvernorat, nombre].
      */
-    @Query("SELECT u.id, u.prenom, u.nom, u.ville, COUNT(m) " +
+    @Query("SELECT u.id, u.prenom, u.nom, u.gouvernorat, COUNT(m) " +
            "FROM MissionLecture m JOIN m.transporteur u JOIN m.don d " +
            "WHERE d.statut = 'CONFIRME' " +
-           "GROUP BY u.id, u.prenom, u.nom, u.ville " +
+           "GROUP BY u.id, u.prenom, u.nom, u.gouvernorat " +
            "ORDER BY COUNT(m) DESC, u.nom ASC")
     List<Object[]> topTransporteurs(Pageable page);
 
