@@ -1,0 +1,179 @@
+<%-- Ghaith v3 : en-tête commun.
+     Variables que chaque page peut définir AVANT d'inclure ce fichier :
+       pageTitle : titre (onglet + fil d'Ariane)
+       menu      : lien actif de la barre latérale
+       layout    : 'auth'  = écran plein (connexion / inscription), la page dessine tout
+                   'public'= barre du haut transparente + contenu libre (accueil, bénéficiaire)
+                   'centre'= barre du haut + boîte centrée (confirmation, merci, erreur)
+                   (vide)  = application : barre latérale DROITE si connecté, sinon 'centre' --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
+<c:set var="u" value="${sessionScope.utilisateur}" />
+<c:set var="modeApp" value="${not empty u and empty layout}" />
+<c:if test="${empty u and empty layout}"><c:set var="layout" value="centre" /></c:if>
+<!DOCTYPE html>
+<html lang="fr" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><c:out value="${empty pageTitle ? 'Ghaith · dons en nature et transport solidaire' : pageTitle.concat(' · Ghaith')}" /></title>
+  <meta name="description" content="Ghaith relie donateurs, bénévoles transporteurs et bénéficiaires. Chaque don est suivi et prouvé de bout en bout.">
+  <link rel="icon" href="${ctx}/assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="${ctx}/assets/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="${ctx}/assets/brand/apple-touch-icon.png">
+  <meta name="theme-color" content="#EAF5F6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&family=Alexandria:wght@500;600&display=swap">
+  <link rel="stylesheet" href="${ctx}/assets/css/ghaith-v3.css">
+  <script>
+    (function(d){d.classList.remove('no-js');d.classList.add('js');
+      try{if(localStorage.getItem('ghaith-sb-mini')==='1'&&innerWidth>960)d.classList.add('sb-mini');}catch(e){}
+    })(document.documentElement);
+  </script>
+  <script src="${ctx}/assets/js/ghaith-v3.js" defer></script>
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<%@ include file="/WEB-INF/jspf/icones.jspf" %>
+
+<%-- Messages flash : toasts qui glissent puis disparaissent seuls --%>
+<div class="toasts" aria-live="polite">
+  <c:if test="${not empty sessionScope.flashSucces}">
+    <div class="toast succes" role="status">
+      <span class="rond"><svg class="ic ic-ok-anime"><use href="#i-ok"/></svg></span>
+      <p><c:out value="${sessionScope.flashSucces}" /></p>
+      <button class="fermer" type="button" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+      <span class="minuteur"></span>
+    </div>
+    <c:remove var="flashSucces" scope="session" />
+  </c:if>
+  <c:if test="${not empty sessionScope.flashErreur}">
+    <div class="toast erreur" role="alert">
+      <span class="rond"><svg class="ic"><use href="#i-alerte"/></svg></span>
+      <p><c:out value="${sessionScope.flashErreur}" /></p>
+      <button class="fermer" type="button" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button>
+      <span class="minuteur"></span>
+    </div>
+    <c:remove var="flashErreur" scope="session" />
+  </c:if>
+</div>
+
+<c:choose>
+<%-- =================== APPLICATION (connecté) =================== --%>
+<c:when test="${modeApp}">
+<aside class="sidebar" aria-label="Menu principal">
+  <div class="sb-tete">
+    <a class="marque" href="${ctx}/" aria-label="Ghaith, accueil">
+      <img class="logo-long" src="${ctx}/assets/brand/ghaith-logo-horizontal-serre.svg" alt="Ghaith غيث" width="80" height="42">
+      <img class="logo-court" src="${ctx}/assets/brand/ghaith-symbol.svg" alt="Ghaith" width="26" height="34">
+    </a>
+    <button class="btn btn-fantome btn-icone sb-replier anime" type="button" data-sb-replier aria-expanded="true" aria-label="Replier le menu">
+      <svg class="ic glisse"><use href="#i-replier"/></svg>
+    </button>
+  </div>
+  <button class="btn btn-fantome btn-icone sb-deplier" type="button" data-sb-replier aria-label="Déplier le menu">
+    <svg class="ic"><use href="#i-replier"/></svg>
+  </button>
+
+  <nav class="sb-nav" aria-label="Navigation">
+    <span class="sb-indicateur" aria-hidden="true"></span>
+    <c:choose>
+      <c:when test="${u.admin}">
+        <div class="sb-groupe">Pilotage</div>
+        <a href="${ctx}/admin" data-titre="Tableau de bord" class="sb-lien anime ${menu == 'admin' ? 'actif' : ''}" ${menu == 'admin' ? 'aria-current="page"' : ''}>
+          <svg class="ic trace"><use href="#i-tableau"/></svg><span class="libelle">Tableau de bord</span></a>
+        <a href="${ctx}/admin/dons" data-titre="Dons" class="sb-lien anime ${menu == 'dons' ? 'actif' : ''}" ${menu == 'dons' ? 'aria-current="page"' : ''}>
+          <svg class="ic saut"><use href="#i-don"/></svg><span class="libelle">Dons</span></a>
+        <a href="${ctx}/admin/statistiques" data-titre="Statistiques" class="sb-lien anime ${menu == 'stats' ? 'actif' : ''}" ${menu == 'stats' ? 'aria-current="page"' : ''}>
+          <svg class="ic pousse"><use href="#i-stats"/></svg><span class="libelle">Statistiques</span></a>
+        <div class="sb-groupe">Réseau</div>
+        <a href="${ctx}/admin/associations" data-titre="Associations" class="sb-lien anime ${menu == 'associations' ? 'actif' : ''}" ${menu == 'associations' ? 'aria-current="page"' : ''}>
+          <svg class="ic trace"><use href="#i-association"/></svg><span class="libelle">Associations</span></a>
+        <a href="${ctx}/admin/beneficiaires" data-titre="Bénéficiaires" class="sb-lien anime ${menu == 'beneficiaires' ? 'actif' : ''}" ${menu == 'beneficiaires' ? 'aria-current="page"' : ''}>
+          <svg class="ic bat"><use href="#i-beneficiaire"/></svg><span class="libelle">Bénéficiaires</span></a>
+        <a href="${ctx}/admin/utilisateurs" data-titre="Comptes" class="sb-lien anime ${menu == 'utilisateurs' ? 'actif' : ''}" ${menu == 'utilisateurs' ? 'aria-current="page"' : ''}>
+          <svg class="ic saut"><use href="#i-comptes"/></svg><span class="libelle">Comptes</span></a>
+      </c:when>
+      <c:otherwise>
+        <div class="sb-groupe">Mon espace</div>
+        <a href="${ctx}/" data-titre="Accueil" class="sb-lien anime ${menu == 'accueil' ? 'actif' : ''}" ${menu == 'accueil' ? 'aria-current="page"' : ''}>
+          <svg class="ic saut"><use href="#i-accueil"/></svg><span class="libelle">Accueil</span></a>
+        <a href="${ctx}/dons" data-titre="Mes dons" class="sb-lien anime ${menu == 'dons' ? 'actif' : ''}" ${menu == 'dons' ? 'aria-current="page"' : ''}>
+          <svg class="ic saut"><use href="#i-don"/></svg><span class="libelle">Mes dons</span></a>
+        <a href="${ctx}/missions" data-titre="Missions" class="sb-lien anime ${menu == 'missions' ? 'actif' : ''}" ${menu == 'missions' ? 'aria-current="page"' : ''}>
+          <svg class="ic roule"><use href="#i-camion"/></svg><span class="libelle">Missions</span></a>
+        <a href="${ctx}/dons/nouveau" data-titre="Déclarer un don" class="sb-lien anime ${menu == 'nouveau' ? 'actif' : ''}">
+          <svg class="ic tourne"><use href="#i-plus"/></svg><span class="libelle">Déclarer un don</span></a>
+      </c:otherwise>
+    </c:choose>
+    <div class="sb-groupe">Compte</div>
+    <a href="${ctx}/notifications" data-titre="Notifications" class="sb-lien anime ${menu == 'notifications' ? 'actif' : ''}" ${menu == 'notifications' ? 'aria-current="page"' : ''}>
+      <svg class="ic cloche"><use href="#i-cloche"/></svg><span class="libelle">Notifications</span>
+      <c:if test="${nbNotifs > 0}"><span class="compteur" aria-label="${nbNotifs} non lues">${nbNotifs}</span></c:if></a>
+    <a href="${ctx}/profil" data-titre="Mon profil" class="sb-lien anime ${menu == 'profil' ? 'actif' : ''}" ${menu == 'profil' ? 'aria-current="page"' : ''}>
+      <svg class="ic saut"><use href="#i-profil"/></svg><span class="libelle">Mon profil</span></a>
+  </nav>
+
+  <div class="sb-pluie" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="sb-pied">
+    <a class="sb-moi" href="${ctx}/profil">
+      <span class="avatar" aria-hidden="true"><span><c:out value="${fn:toUpperCase(fn:substring(u.prenom,0,1))}${fn:toUpperCase(fn:substring(u.nom,0,1))}" /></span></span>
+      <span class="qui"><strong><c:out value="${u.prenom} ${u.nom}" /></strong><small>${u.role.libelle}</small></span>
+    </a>
+    <a class="sb-lien anime" href="${ctx}/logout" data-titre="Déconnexion"><svg class="ic glisse"><use href="#i-sortie"/></svg><span class="libelle">Déconnexion</span></a>
+  </div>
+</aside>
+<div class="sb-fond" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <nav class="fil" aria-label="Fil d'Ariane">
+      <span>Ghaith</span><span aria-hidden="true">/</span><strong><c:out value="${pageTitle}" /></strong>
+    </nav>
+    <div class="outils">
+      <c:if test="${not u.admin and menu != 'nouveau'}">
+        <a class="btn btn-petit anime masque-petit" href="${ctx}/dons/nouveau"><svg class="ic tourne"><use href="#i-plus"/></svg>Déclarer un don</a>
+      </c:if>
+      <a class="btn btn-fantome btn-icone bouton-cloche anime" href="${ctx}/notifications" aria-label="Notifications${nbNotifs > 0 ? ' (nouvelles)' : ''}">
+        <svg class="ic cloche ${nbNotifs > 0 ? 'sonne' : ''}"><use href="#i-cloche"/></svg>
+        <c:if test="${nbNotifs > 0}"><span class="point"></span></c:if>
+      </a>
+      <button class="btn btn-secondaire btn-icone burger" type="button" data-sb-ouvrir aria-label="Ouvrir le menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+  <main id="contenu" class="app-main">
+  <c:if test="${not empty erreur}">
+    <div class="alerte alerte-erreur" role="alert"><svg class="ic"><use href="#i-alerte"/></svg><span><c:out value="${erreur}" /></span></div>
+  </c:if>
+</c:when>
+
+<%-- =================== ÉCRAN PLEIN (connexion, inscription) =================== --%>
+<c:when test="${layout == 'auth'}">
+<main id="contenu">
+</c:when>
+
+<%-- =================== PUBLIC =================== --%>
+<c:otherwise>
+<header class="pub-header">
+  <a class="marque" href="${ctx}/" aria-label="Ghaith, accueil">
+    <img src="${ctx}/assets/brand/ghaith-logo-horizontal-serre.svg" alt="Ghaith غيث" width="92" height="48">
+  </a>
+  <nav class="pub-nav" aria-label="Navigation principale">
+    <c:choose>
+      <c:when test="${not empty u}">
+        <a class="btn anime" href="${ctx}/"><svg class="ic saut"><use href="#i-accueil"/></svg>Mon espace</a>
+      </c:when>
+      <c:otherwise>
+        <a class="masque-mobile" href="${ctx}/#parcours">Comment ça marche</a>
+        <a class="masque-mobile" href="${ctx}/inscription">S'inscrire</a>
+        <a class="btn anime" href="${ctx}/login">Connexion<svg class="ic glisse-auto"><use href="#i-fleche"/></svg></a>
+      </c:otherwise>
+    </c:choose>
+  </nav>
+</header>
+<main id="contenu" class="pub-main ${layout == 'centre' ? 'centre' : ''}">
+<c:if test="${not empty erreur and layout == 'centre'}">
+  <div class="alerte alerte-erreur" role="alert" style="max-width:560px;width:100%"><svg class="ic"><use href="#i-alerte"/></svg><span><c:out value="${erreur}" /></span></div>
+</c:if>
+</c:otherwise>
+</c:choose>

@@ -1,0 +1,5 @@
+<%-- Directives communes : inclure en PREMIERE ligne de chaque JSP (avant d'utiliser c:, fn: ou g:). --%>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="g" uri="http://ghaith.tn/fonctions" %>
