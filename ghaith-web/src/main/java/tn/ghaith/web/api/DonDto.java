@@ -8,9 +8,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Representation JSON d'un don (objet de transfert, "DTO").
+ * Representation JSON d'un don (objet de transfert, "DTO"), en sortie ET en entree (POST / PUT).
  * On n'envoie jamais l'entite JPA directement : on choisit les champs exposes
  * et on evite les boucles infinies (don -> mission -> don -> ...).
+ * Jackson (via Jersey) convertit automatiquement cet objet en JSON et inversement.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class DonDto {
@@ -20,9 +21,12 @@ public class DonDto {
     public String description;
     public String categorie;
     public String quantite;
-    public String vehiculeMinimum;
+    /** Poids en kg (obligatoire a la creation). */
+    public Integer poidsKg;
     public String adresseRecuperation;
-    public String ville;
+    /** Gouvernorat : TUNIS, SFAX, SOUSSE... (le libelle "Ben Arous" est aussi accepte en entree). */
+    public String gouvernorat;
+    public String gouvernoratLibelle;
     public String telephoneContact;
     public String statut;
     public String statutLibelle;
@@ -56,9 +60,10 @@ public class DonDto {
         dto.description = d.getDescription();
         dto.categorie = d.getCategorie().name();
         dto.quantite = d.getQuantite();
-        dto.vehiculeMinimum = d.getVehiculeMinimum().name();
+        dto.poidsKg = d.getPoidsKg();
         dto.adresseRecuperation = d.getAdresseRecuperation();
-        dto.ville = d.getVille();
+        dto.gouvernorat = d.getGouvernorat().name();
+        dto.gouvernoratLibelle = d.getGouvernorat().getLibelle();
         dto.telephoneContact = d.getTelephoneContact();
         dto.statut = d.getStatut().name();
         dto.statutLibelle = d.getStatut().getLibelle();

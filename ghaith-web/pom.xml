@@ -15,7 +15,21 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <hibernate.version>6.6.59.Final</hibernate.version>
         <jackson.version>2.18.12</jackson.version>
+        <jersey.version>3.1.12</jersey.version>
     </properties>
+
+    <!-- Toutes les librairies Jackson (y compris celles amenees par Jersey) dans la meme version -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- API Servlet 6.0 : fournie par Tomcat 10.1 (jakarta.*) -->
@@ -52,7 +66,32 @@
             <version>42.7.15</version>
         </dependency>
 
-        <!-- JSON pour l'API REST /api/dons -->
+        <!-- Services REST en JAX-RS : Jersey 3.1 (implementation de reference, espace de noms jakarta.ws.rs) -->
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+        <!-- Conversion objet Java <-> JSON dans JAX-RS, faite par Jackson -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+        <!-- Hachage des mots de passe : BCrypt -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
+
+        <!-- JSON (Jackson) : dates java.time -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>

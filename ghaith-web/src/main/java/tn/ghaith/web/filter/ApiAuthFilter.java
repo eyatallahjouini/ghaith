@@ -15,7 +15,8 @@ import java.util.Base64;
 import java.util.Optional;
 
 /**
- * Filtre n°3 : securite de l'API REST /api/*.
+ * Filtre n°3 : securite de l'API REST /api/* (services JAX-RS Jersey, voir web/api/ApiRest).
+ * Il s'execute AVANT Jersey : une requete non authentifiee n'atteint jamais la ressource.
  * Deux facons de s'authentifier :
  *  - la session du navigateur (si on est deja connecte sur le site) ;
  *  - l'en-tete HTTP "Authorization: Basic base64(email:motdepasse)" (utilise par Postman).
