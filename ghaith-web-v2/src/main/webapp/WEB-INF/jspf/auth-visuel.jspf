@@ -1,0 +1,18 @@
+<%-- Panneau gauche des écrans connexion / inscription : vidéo de fond + citation --%>
+<div class="auth-visuel">
+  <video data-fond autoplay muted loop playsinline preload="auto" poster="${ctx}/assets/video/pluie-lagon-poster.jpg" aria-hidden="true">
+    <source src="${ctx}/assets/video/pluie-lagon.webm" type="video/webm">
+    <source src="${ctx}/assets/video/pluie-lagon.mp4" type="video/mp4">
+  </video>
+  <div class="voile" aria-hidden="true"></div>
+  <a class="marque" href="${ctx}/" aria-label="Ghaith, accueil" data-reveal><img src="${ctx}/assets/brand/ghaith-logo-horizontal-serre.svg" alt="Ghaith غيث" width="100" height="52"></a>
+  <blockquote data-reveal style="--i:1">
+    <div class="ar" lang="ar" dir="rtl">غيث</div>
+    <p>Comme une pluie douce&nbsp;: un geste près de chez vous, une aide qui arrive vraiment.</p>
+  </blockquote>
+  <div class="points" data-reveal style="--i:2">
+    <span><svg class="ic"><use href="#i-photo"/></svg>Photos</span>
+    <span><svg class="ic"><use href="#i-qr"/></svg>QR unique</span>
+    <span><svg class="ic"><use href="#i-bouclier"/></svg>Associations</span>
+  </div>
+</div>
