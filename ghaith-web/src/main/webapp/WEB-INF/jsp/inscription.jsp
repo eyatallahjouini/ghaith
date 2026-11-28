@@ -27,8 +27,14 @@
         <input type="tel" id="telephone" name="telephone" required placeholder="22 123 456" value="<c:out value='${param.telephone}'/>">
       </div>
       <div class="champ">
-        <label for="ville" class="obligatoire">Ville</label>
-        <input type="text" id="ville" name="ville" required maxlength="60" value="<c:out value='${param.ville}'/>">
+        <label for="gouvernorat" class="obligatoire">Gouvernorat</label>
+        <select id="gouvernorat" name="gouvernorat" required>
+          <option value="">Choisir…</option>
+          <c:forEach var="gv" items="${gouvernorats}">
+            <option value="${gv}" ${param.gouvernorat == gv ? 'selected' : ''}>${gv.libelle}</option>
+          </c:forEach>
+        </select>
+          <span class="aide">Bénévole : vous verrez les dons de ce gouvernorat.</span>
       </div>
     </div>
     <div class="ligne-champs">

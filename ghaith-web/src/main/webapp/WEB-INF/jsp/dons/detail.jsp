@@ -71,8 +71,8 @@
       <h2>Informations</h2>
       <dl class="infos">
         <dt>Quantité</dt><dd><c:out value="${empty don.quantite ? '-' : don.quantite}" /></dd>
-        <dt>Véhicule nécessaire</dt><dd>${don.vehiculeMinimum.libelle} ou plus grand</dd>
-        <dt>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" />, <c:out value="${don.ville}" /></dd>
+        <dt>Poids</dt><dd>${don.poidsKg} kg</dd>
+        <dt>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" /> (gouvernorat de ${don.gouvernorat.libelle})</dd>
         <dt>Téléphone</dt><dd><a href="tel:${fn:escapeXml(don.telephoneContact)}"><c:out value="${don.telephoneContact}" /></a></dd>
         <dt>Donateur</dt><dd><c:out value="${don.donateur.nomComplet}" /></dd>
         <dt>Disponible jusqu'au</dt><dd>${g:date(don.dateLimite)}</dd>
@@ -113,7 +113,7 @@
             <select id="associationId" name="associationId" required>
               <option value="">Choisir…</option>
               <c:forEach var="a" items="${associations}">
-                <option value="${a.id}" ${a.ville == don.ville ? 'selected' : ''}><c:out value="${a.nom}" /> — <c:out value="${a.ville}" /></option>
+                <option value="${a.id}" ${a.ville == don.gouvernorat.libelle ? 'selected' : ''}><c:out value="${a.nom}" /> — <c:out value="${a.ville}" /></option>
               </c:forEach>
             </select>
           </div>
@@ -164,11 +164,14 @@
       <div class="carte">
         <h2>Transporter ce don</h2>
         <c:choose>
+          <c:when test="${moi.suspendu}">
+            <p class="muted">Votre compte transporteur est suspendu le temps que l'administrateur examine un litige.</p>
+          </c:when>
           <c:when test="${not aDesVehicules}">
             <p class="muted">Pour transporter un don, <a href="${ctx}/profil">ajoutez d'abord un véhicule</a> à votre profil.</p>
           </c:when>
           <c:when test="${empty vehiculesCompatibles}">
-            <p class="muted">Ce don demande au minimum : <strong>${don.vehiculeMinimum.libelle}</strong>. Aucun de vos véhicules ne convient.</p>
+            <p class="muted">Ce don pèse <strong>${don.poidsKg} kg</strong> : aucun de vos véhicules n'a une capacité suffisante.</p>
           </c:when>
           <c:otherwise>
             <form method="post" action="${ctx}/missions/accepter">

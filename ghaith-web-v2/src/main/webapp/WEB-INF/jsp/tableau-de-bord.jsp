@@ -72,7 +72,7 @@
             <c:forEach var="m" items="${missionsEnCours}">
               <li><a href="${ctx}/missions/detail?id=${m.id}"><c:out value="${m.don.titre}" /></a>
                 <span class="badge s-${m.don.statut}">${m.don.statut.libelle}</span>
-                <div class="quand"><c:out value="${m.don.ville}" /></div></li>
+                <div class="quand"><c:out value="${m.don.gouvernorat.libelle}" /></div></li>
             </c:forEach>
           </ul>
         </c:otherwise>

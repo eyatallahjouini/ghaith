@@ -21,8 +21,8 @@
       <dl class="infos">
         <dt>Donateur</dt><dd><c:out value="${don.donateur.nomComplet}" /></dd>
         <dt>Téléphone</dt><dd><a href="tel:${fn:escapeXml(don.telephoneContact)}"><c:out value="${don.telephoneContact}" /></a></dd>
-        <dt>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" />, <c:out value="${don.ville}" /></dd>
-        <dt>Quantité</dt><dd><c:out value="${don.quantite}" /></dd>
+        <dt>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" />, <c:out value="${don.gouvernorat.libelle}" /></dd>
+        <dt>Quantité</dt><dd><c:out value="${don.quantite}" /> · ${don.poidsKg} kg</dd>
       </dl>
       <c:if test="${monTour and s == 'AFFECTE'}">
         <form method="post" enctype="multipart/form-data" action="${ctx}/missions/recuperation" style="margin-top:16px">
@@ -103,8 +103,10 @@
         </c:when>
         <c:otherwise>
           <img src="${ctx}/missions/qr?id=${mission.id}" alt="QR code de confirmation de livraison">
+          <p style="margin:10px 0 4px">Ou code de livraison :</p>
+          <p class="code-court" style="font-size:2rem;font-weight:700;letter-spacing:.3em;margin:0"><c:out value="${mission.codeCourt}" /></p>
           <p class="small muted">À usage unique · valable jusqu'au ${g:date(mission.qrExpiration)}</p>
-          <p class="small">À la livraison, le bénéficiaire scanne ce code avec son téléphone pour confirmer la réception.</p>
+          <p class="small">À la livraison, le bénéficiaire scanne le QR code, ou saisit ces 6 chiffres sur la page de son lien personnel.</p>
           <details>
             <summary class="small">Lien du QR code (démo sans téléphone)</summary>
             <p class="lien-copie"><a href="<c:out value='${lienConfirmation}'/>" target="_blank" rel="noopener"><c:out value="${lienConfirmation}" /></a></p>

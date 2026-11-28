@@ -56,7 +56,7 @@
             <c:set var="maxT" value="${topTransporteurs[0].livraisons}" />
             <c:forEach var="t" items="${topTransporteurs}" varStatus="i">
               <div class="barre">
-                <span>${i.count}. <c:out value="${t.nom}" /> <span class="small muted"><c:out value="${t.ville}" /></span></span>
+                <span>${i.count}. <c:out value="${t.nom}" /> <span class="small muted"><c:out value="${fn:replace(t.gouvernorat, '_', ' ')}" /></span></span>
                 <span class="piste"><span class="rempli accent" data-largeur="${t.livraisons * 100 / maxT}"></span></span>
                 <strong>${t.livraisons}</strong>
               </div>

@@ -23,7 +23,7 @@
           <div class="corps">
             <span><span class="badge badge-${d.statut.couleur}">${d.statut.libelle}</span></span>
             <span class="titre"><c:out value="${d.titre}" /></span>
-            <span class="small muted">${d.categorie.libelle} · <c:out value="${d.ville}" /> · ${g:date(d.dateCreation)}</span>
+            <span class="small muted">${d.categorie.libelle} · <c:out value="${d.gouvernorat.libelle}" /> · ${g:date(d.dateCreation)}</span>
           </div>
         </a>
       </c:forEach>

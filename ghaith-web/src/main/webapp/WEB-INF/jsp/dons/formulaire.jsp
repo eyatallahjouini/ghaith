@@ -31,12 +31,9 @@
       <input type="text" id="quantite" name="quantite" maxlength="60" placeholder="Ex : 3 sacs" value="<c:out value='${don.quantite}'/>">
     </div>
     <div class="champ">
-      <label for="vehiculeMinimum">Véhicule nécessaire</label>
-      <select id="vehiculeMinimum" name="vehiculeMinimum">
-        <c:forEach var="t" items="${typesVehicule}">
-          <option value="${t}" ${(don.vehiculeMinimum == t) ? 'selected' : ''}>${t.libelle} ou plus grand</option>
-        </c:forEach>
-      </select>
+      <label for="poidsKg" class="obligatoire">Poids estimé (kg)</label>
+      <input type="number" id="poidsKg" name="poidsKg" required min="1" max="5000" step="1" placeholder="Ex : 25" value="${don.poidsKg}">
+      <span class="aide">Seul un véhicule assez grand pourra le transporter.</span>
     </div>
   </div>
   <div class="champ">
@@ -52,8 +49,14 @@
   </div>
   <div class="ligne-champs">
     <div class="champ">
-      <label for="ville" class="obligatoire">Ville</label>
-      <input type="text" id="ville" name="ville" required maxlength="60" value="<c:out value='${don.ville}'/>">
+      <label for="gouvernorat" class="obligatoire">Gouvernorat</label>
+      <select id="gouvernorat" name="gouvernorat" required>
+        <option value="">Choisir…</option>
+        <c:forEach var="gv" items="${gouvernorats}">
+          <option value="${gv}" ${don.gouvernorat == gv ? 'selected' : ''}>${gv.libelle}</option>
+        </c:forEach>
+      </select>
+      <span class="aide">Seuls les bénévoles de ce gouvernorat verront le don.</span>
     </div>
     <div class="champ">
       <label for="telephoneContact" class="obligatoire">Téléphone</label>

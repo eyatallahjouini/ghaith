@@ -27,7 +27,7 @@
             <span class="titre"><c:out value="${d.titre}" /></span>
             <span class="meta">
               <span><svg class="ic"><use href="#i-colis"/></svg>${d.categorie.libelle}</span>
-              <span><svg class="ic"><use href="#i-lieu"/></svg><c:out value="${d.ville}" /></span>
+              <span><svg class="ic"><use href="#i-lieu"/></svg><c:out value="${d.gouvernorat.libelle}" /></span>
               <span><svg class="ic"><use href="#i-calendrier"/></svg>${g:date(d.dateCreation)}</span>
             </span>
           </div>

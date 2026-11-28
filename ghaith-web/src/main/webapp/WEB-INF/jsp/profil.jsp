@@ -21,8 +21,14 @@
         <div class="ligne-champs">
           <div class="champ"><label for="telephone">Téléphone</label>
             <input type="tel" id="telephone" name="telephone" required value="<c:out value='${moi.telephone}'/>"></div>
-          <div class="champ"><label for="ville">Ville</label>
-            <input type="text" id="ville" name="ville" required value="<c:out value='${moi.ville}'/>"></div>
+          <div class="champ">
+      <label for="gouvernorat" class="obligatoire">Gouvernorat</label>
+      <select id="gouvernorat" name="gouvernorat" required>
+        <option value="">Choisir…</option>
+        <c:forEach var="gv" items="${gouvernorats}">
+          <option value="${gv}" ${moi.gouvernorat == gv ? 'selected' : ''}>${gv.libelle}</option>
+        </c:forEach>
+      </select></div>
         </div>
         <button class="btn" type="submit">Enregistrer</button>
       </form>
@@ -31,15 +37,20 @@
     <c:if test="${not moi.admin}">
     <div class="carte">
       <h2>Mes véhicules</h2>
-      <p class="muted small">Déclarer un véhicule vous permet d'accepter des missions de transport.
-        Le type compte : une moto ne peut pas transporter une armoire.</p>
+      <p class="muted small">Déclarer un véhicule vous permet d'accepter des missions de transport dans votre gouvernorat
+        (<strong>${moi.gouvernorat.libelle}</strong>). La capacité compte : un don de 400 kg ne part pas dans un véhicule de 200 kg.</p>
+      <c:if test="${moi.suspendu}">
+        <div class="alerte alerte-erreur">Votre compte transporteur est <strong>suspendu</strong> : un bénéficiaire a signalé un problème
+          sur une de vos livraisons. L'administrateur examine le litige.</div>
+      </c:if>
       <c:if test="${not empty vehicules}">
         <div class="table-wrap"><table>
-          <tr><th>Véhicule</th><th>Immatriculation</th><th></th></tr>
+          <tr><th>Véhicule</th><th>Immatriculation</th><th>Capacité</th><th></th></tr>
           <c:forEach var="v" items="${vehicules}">
             <tr>
               <td>${v.type.libelle} <c:out value="${v.marque}" /></td>
               <td><c:out value="${v.immatriculation}" /></td>
+              <td>${v.capaciteKg} kg</td>
               <td style="text-align:right">
                 <form method="post" action="${ctx}/profil" onsubmit="return confirm('Retirer ce véhicule ?')">
                   <input type="hidden" name="csrf" value="${csrf}">
@@ -58,12 +69,15 @@
         <div class="ligne-champs">
           <div class="champ"><label for="type">Type</label>
             <select id="type" name="type">
-              <c:forEach var="t" items="${typesVehicule}"><option value="${t}">${t.libelle}</option></c:forEach>
+              <c:forEach var="t" items="${typesVehicule}"><option value="${t}">${t.libelle} (${t.capaciteMax} kg max)</option></c:forEach>
             </select></div>
           <div class="champ"><label for="marque">Marque / modèle</label>
             <input type="text" id="marque" name="marque" maxlength="60"></div>
           <div class="champ"><label for="immatriculation">Immatriculation</label>
-            <input type="text" id="immatriculation" name="immatriculation" required maxlength="20" placeholder="215 TU 4521"></div>
+            <input type="text" id="immatriculation" name="immatriculation" required maxlength="20" placeholder="215 TU 4521"
+                   pattern="\s*[0-9]{1,3}\s*(TU|tu|تونس)\s*[0-9]{1,4}\s*" title="Format tunisien : 123 TU 4567"></div>
+          <div class="champ"><label for="capaciteKg">Capacité (kg)</label>
+            <input type="number" id="capaciteKg" name="capaciteKg" required min="1" max="20000" placeholder="300"></div>
         </div>
         <button class="btn" type="submit">Ajouter le véhicule</button>
       </form>

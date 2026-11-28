@@ -74,8 +74,8 @@
       <div class="carte-tete"><h2><svg class="ic"><use href="#i-info"/></svg>Informations</h2></div>
       <dl class="infos">
         <dt><svg class="ic"><use href="#i-colis"/></svg>Quantité</dt><dd><c:out value="${empty don.quantite ? '-' : don.quantite}" /></dd>
-        <dt><svg class="ic"><use href="#i-voiture"/></svg>Véhicule</dt><dd>${don.vehiculeMinimum.libelle} ou plus grand</dd>
-        <dt><svg class="ic"><use href="#i-lieu"/></svg>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" />, <c:out value="${don.ville}" /></dd>
+        <dt><svg class="ic"><use href="#i-colis"/></svg>Poids</dt><dd>${don.poidsKg}&nbsp;kg</dd>
+        <dt><svg class="ic"><use href="#i-lieu"/></svg>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" /> (gouvernorat de ${don.gouvernorat.libelle})</dd>
         <dt><svg class="ic"><use href="#i-tel"/></svg>Téléphone</dt><dd><a href="tel:${fn:escapeXml(don.telephoneContact)}"><c:out value="${don.telephoneContact}" /></a></dd>
         <dt><svg class="ic"><use href="#i-profil"/></svg>Donateur</dt><dd><c:out value="${don.donateur.nomComplet}" /></dd>
         <dt><svg class="ic"><use href="#i-calendrier"/></svg>Disponible jusqu'au</dt><dd>${g:date(don.dateLimite)}</dd>
@@ -103,7 +103,7 @@
             <select id="associationId" name="associationId" required>
               <option value="">Choisir…</option>
               <c:forEach var="a" items="${associations}">
-                <option value="${a.id}" ${a.ville == don.ville ? 'selected' : ''}><c:out value="${a.nom}" /> · <c:out value="${a.ville}" /></option>
+                <option value="${a.id}" ${a.ville == don.gouvernorat.libelle ? 'selected' : ''}><c:out value="${a.nom}" /> · <c:out value="${a.ville}" /></option>
               </c:forEach>
             </select>
           </div>
@@ -154,11 +154,14 @@
       <section class="carte accent" data-reveal="droite">
         <div class="carte-tete"><h2><svg class="ic"><use href="#i-camion"/></svg>Transporter ce don</h2></div>
         <c:choose>
+          <c:when test="${moi.suspendu}">
+            <p class="muted">Votre compte transporteur est suspendu le temps que l'administrateur examine un litige.</p>
+          </c:when>
           <c:when test="${not aDesVehicules}">
             <p class="muted">Pour transporter un don, <a href="${ctx}/profil">ajoutez d'abord un véhicule</a> à votre profil.</p>
           </c:when>
           <c:when test="${empty vehiculesCompatibles}">
-            <p class="muted">Ce don demande au minimum&nbsp;: <strong>${don.vehiculeMinimum.libelle}</strong>. Aucun de vos véhicules ne convient.</p>
+            <p class="muted">Ce don pèse <strong>${don.poidsKg}&nbsp;kg</strong>&nbsp;: aucun de vos véhicules n'a une capacité suffisante.</p>
           </c:when>
           <c:otherwise>
             <form method="post" action="${ctx}/missions/accepter">

@@ -38,7 +38,16 @@
             <c:when test="${d.statut.name() == 'AFFECTE'}"><div class="alerte alerte-info"><svg class="ic"><use href="#i-camion"/></svg><span>Un bénévole va récupérer ce don chez le donateur.</span></div></c:when>
             <c:when test="${d.statut.name() == 'RECUPERE'}"><div class="alerte alerte-info"><svg class="ic"><use href="#i-camion"/></svg><span>Le don est en route vers vous. À l'arrivée, scannez le QR code du bénévole.</span></div></c:when>
             <c:when test="${d.statut.name() == 'LIVRE'}">
-              <div class="alerte alerte-info"><svg class="ic"><use href="#i-qr"/></svg><span>Le bénévole indique avoir livré ce don. Scannez son QR code pour confirmer.</span></div>
+              <div class="alerte alerte-info"><svg class="ic"><use href="#i-qr"/></svg><span>Le bénévole indique avoir livré ce don. Scannez son QR code, ou saisissez le code à 6 chiffres qu'il vous montre.</span></div>
+              <form method="post" action="${ctx}/beneficiaire/code" class="actions" style="margin-bottom:12px">
+                <input type="hidden" name="csrf" value="${csrf}">
+                <input type="hidden" name="t" value="<c:out value='${beneficiaire.token}'/>">
+                <input type="hidden" name="donId" value="${d.id}">
+                <label for="code${d.id}" class="sr-only">Code de livraison</label>
+                <input type="text" id="code${d.id}" name="code" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"
+                       placeholder="123456" autocomplete="one-time-code" style="max-width:10em">
+                <button class="btn anime" type="submit"><svg class="ic saut"><use href="#i-ok"/></svg>J'ai bien reçu le don</button>
+              </form>
               <details>
                 <summary>Je n'ai rien reçu / il y a un problème</summary>
                 <form method="post" action="${ctx}/beneficiaire/litige">

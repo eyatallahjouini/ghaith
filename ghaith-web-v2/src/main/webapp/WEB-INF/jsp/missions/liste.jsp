@@ -4,16 +4,15 @@
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
 <div class="entete-page">
-  <div><h1>Missions de transport</h1><p class="sous">Choisissez un don près de chez vous et apportez-le à une famille.</p></div>
-  <form class="filtres" method="get" action="${ctx}/missions" role="search">
-    <div class="champ" style="min-width:220px">
-      <label for="ville" class="sr-only">Ville</label>
-      <div class="champ-ic"><svg class="ic"><use href="#i-recherche"/></svg>
-        <input type="search" id="ville" name="ville" value="<c:out value='${ville}'/>" placeholder="Filtrer par ville"></div>
-    </div>
-    <button class="btn btn-secondaire anime" type="submit"><svg class="ic saut"><use href="#i-filtre"/></svg>Filtrer</button>
-  </form>
+  <div><h1>Missions de transport</h1><p class="sous">Les dons du gouvernorat de <strong>${moi.gouvernorat.libelle}</strong>
+    (modifiable dans <a href="${ctx}/profil">votre profil</a>) : apportez-les à une famille.</p></div>
 </div>
+
+<c:if test="${moi.suspendu}">
+  <div class="alerte alerte-erreur"><svg class="ic"><use href="#i-alerte"/></svg><span><strong>Compte transporteur suspendu.</strong>
+    Un bénéficiaire a signalé un problème sur une de vos livraisons&nbsp;: vous ne pouvez pas accepter de nouvelle mission
+    tant que l'administrateur n'a pas clos le litige.</span></div>
+</c:if>
 
 <c:if test="${empty vehicules}">
   <div class="alerte alerte-info"><svg class="ic"><use href="#i-voiture"/></svg><span>Pour accepter une mission, <a href="${ctx}/profil">ajoutez un véhicule</a> à votre profil.</span></div>
@@ -28,7 +27,7 @@
         <tr>
           <td><div class="cellule-titre"><img class="vignette" src="${ctx}/photo/don?id=${m.don.id}" alt="" loading="lazy"><strong><c:out value="${m.don.titre}" /></strong></div></td>
           <td><span class="badge s-${m.don.statut}">${m.don.statut.libelle}</span></td>
-          <td class="small"><c:out value="${m.don.adresseRecuperation}" />, <c:out value="${m.don.ville}" /></td>
+          <td class="small"><c:out value="${m.don.adresseRecuperation}" />, <c:out value="${m.don.gouvernorat.libelle}" /></td>
           <td class="small"><c:out value="${empty m.don.beneficiaire ? m.don.association.nom : m.don.beneficiaire.nom}" /></td>
           <td><a class="btn btn-petit anime" href="${ctx}/missions/detail?id=${m.id}">Suivre<svg class="ic glisse-auto"><use href="#i-fleche"/></svg></a></td>
         </tr>
@@ -41,7 +40,7 @@
 <c:choose>
   <c:when test="${empty disponibles}">
     <div class="carte etat-vide"><svg class="ic ic-xl"><use href="#i-camion"/></svg>
-      <p>Aucun don à transporter pour le moment<c:if test="${not empty ville}"> à <c:out value="${ville}" /></c:if>.</p></div>
+      <p>Aucun don à transporter pour le moment dans le gouvernorat de ${moi.gouvernorat.libelle}.</p></div>
   </c:when>
   <c:otherwise>
     <div class="grille">
@@ -51,9 +50,9 @@
             <span class="badge s-${d.statut}">${d.statut.libelle}</span></div>
           <div class="corps">
             <span class="titre"><c:out value="${d.titre}" /></span>
-            <span class="small"><strong><c:out value="${d.ville}" /></strong> → <c:out value="${d.association.nom}" /></span>
+            <span class="small"><strong><c:out value="${d.gouvernorat.libelle}" /></strong> → <c:out value="${d.association.nom}" /></span>
             <span class="meta">
-              <span><svg class="ic"><use href="#i-voiture"/></svg>${d.vehiculeMinimum.libelle} minimum</span>
+              <span><svg class="ic"><use href="#i-colis"/></svg>${d.poidsKg}&nbsp;kg</span>
               <span><svg class="ic"><use href="#i-horloge"/></svg>avant le ${g:date(d.dateLimite)}</span>
             </span>
           </div>

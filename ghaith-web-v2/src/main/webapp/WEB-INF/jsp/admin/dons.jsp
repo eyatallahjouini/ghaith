@@ -28,8 +28,11 @@
     </select>
   </div>
   <div class="champ">
-    <label for="ville">Ville</label>
-    <input type="text" id="ville" name="ville" value="<c:out value='${param.ville}'/>">
+    <label for="gouvernorat">Gouvernorat</label>
+    <select id="gouvernorat" name="gouvernorat">
+      <option value="">Tous</option>
+      <c:forEach var="gv" items="${gouvernorats}"><option value="${gv}" ${param.gouvernorat == gv.name() ? 'selected' : ''}>${gv.libelle}</option></c:forEach>
+    </select>
   </div>
   <div class="actions">
     <button class="btn anime" type="submit"><svg class="ic saut"><use href="#i-filtre"/></svg>Filtrer</button>
@@ -40,7 +43,7 @@
 <section class="carte sans-marge" data-reveal>
   <div class="table-wrap">
     <table>
-      <tr><th>N°</th><th>Don</th><th>Statut</th><th>Donateur</th><th>Ville</th><th>Association</th><th>Déclaré le</th></tr>
+      <tr><th>N°</th><th>Don</th><th>Statut</th><th>Donateur</th><th>Gouvernorat</th><th>Association</th><th>Déclaré le</th></tr>
       <c:forEach var="d" items="${dons}">
         <tr>
           <td class="num-col small">${d.id}</td>
@@ -48,7 +51,7 @@
             <div><a href="${ctx}/dons/detail?id=${d.id}"><c:out value="${d.titre}" /></a><div class="small muted">${d.categorie.libelle}</div></div></div></td>
           <td><span class="badge s-${d.statut}">${d.statut.libelle}</span></td>
           <td><c:out value="${d.donateur.nomComplet}" /></td>
-          <td><c:out value="${d.ville}" /></td>
+          <td><c:out value="${d.gouvernorat.libelle}" /></td>
           <td class="small"><c:out value="${empty d.association ? '-' : d.association.nom}" /></td>
           <td class="small muted">${g:date(d.dateCreation)}</td>
         </tr>

@@ -36,9 +36,13 @@
               <input type="tel" id="telephone" name="telephone" required placeholder="22 123 456" autocomplete="tel" value="<c:out value='${param.telephone}'/>"></div>
           </div>
           <div class="champ">
-            <label for="ville" class="obligatoire">Ville</label>
-            <div class="champ-ic"><svg class="ic"><use href="#i-lieu"/></svg>
-              <input type="text" id="ville" name="ville" required maxlength="60" value="<c:out value='${param.ville}'/>"></div>
+            <label for="gouvernorat" class="obligatoire">Gouvernorat</label>
+            <select id="gouvernorat" name="gouvernorat" required>
+              <option value="">Choisir…</option>
+              <c:forEach var="gv" items="${gouvernorats}">
+                <option value="${gv}" ${param.gouvernorat == gv ? 'selected' : ''}>${gv.libelle}</option>
+              </c:forEach>
+            </select>
           </div>
         </div>
         <div class="ligne-champs">

@@ -51,7 +51,7 @@
           <c:forEach var="m" items="${missionsEnCours}">
             <p><a href="${ctx}/missions/detail?id=${m.id}"><c:out value="${m.don.titre}" /></a>
               <span class="badge badge-${m.don.statut.couleur}">${m.don.statut.libelle}</span>
-              <span class="small muted">· <c:out value="${m.don.ville}" /></span></p>
+              <span class="small muted">· <c:out value="${m.don.gouvernorat.libelle}" /></span></p>
           </c:forEach>
         </c:otherwise>
       </c:choose>

@@ -26,8 +26,14 @@
         <div class="ligne-champs">
           <div class="champ"><label for="telephone">Téléphone</label>
             <div class="champ-ic"><svg class="ic"><use href="#i-tel"/></svg><input type="tel" id="telephone" name="telephone" required value="<c:out value='${moi.telephone}'/>"></div></div>
-          <div class="champ"><label for="ville">Ville</label>
-            <div class="champ-ic"><svg class="ic"><use href="#i-lieu"/></svg><input type="text" id="ville" name="ville" required value="<c:out value='${moi.ville}'/>"></div></div>
+          <div class="champ">
+            <label for="gouvernorat">Gouvernorat</label>
+            <select id="gouvernorat" name="gouvernorat" required>
+              <option value="">Choisir…</option>
+              <c:forEach var="gv" items="${gouvernorats}">
+                <option value="${gv}" ${moi.gouvernorat == gv ? 'selected' : ''}>${gv.libelle}</option>
+              </c:forEach>
+            </select></div>
         </div>
         <button class="btn anime" type="submit"><svg class="ic saut"><use href="#i-ok"/></svg>Enregistrer</button>
       </form>
@@ -36,15 +42,20 @@
     <c:if test="${not moi.admin}">
     <section class="carte" data-reveal>
       <div class="carte-tete"><h2><svg class="ic"><use href="#i-voiture"/></svg>Mes véhicules</h2></div>
-      <p class="muted small">Déclarer un véhicule vous permet d'accepter des missions de transport.
-        Le type compte&nbsp;: une moto ne peut pas transporter une armoire.</p>
+      <p class="muted small">Déclarer un véhicule vous permet d'accepter des missions de transport dans votre gouvernorat
+        (<strong>${moi.gouvernorat.libelle}</strong>). La capacité compte&nbsp;: un don de 400&nbsp;kg ne part pas dans un véhicule de 200&nbsp;kg.</p>
+      <c:if test="${moi.suspendu}">
+        <div class="alerte alerte-erreur"><svg class="ic"><use href="#i-alerte"/></svg><span>Votre compte transporteur est <strong>suspendu</strong>&nbsp;:
+          un bénéficiaire a signalé un problème sur une de vos livraisons. L'administrateur examine le litige.</span></div>
+      </c:if>
       <c:if test="${not empty vehicules}">
         <div class="table-wrap"><table>
-          <tr><th>Véhicule</th><th>Immatriculation</th><th></th></tr>
+          <tr><th>Véhicule</th><th>Immatriculation</th><th>Capacité</th><th></th></tr>
           <c:forEach var="v" items="${vehicules}">
             <tr>
               <td><strong>${v.type.libelle}</strong> <c:out value="${v.marque}" /></td>
               <td><code><c:out value="${v.immatriculation}" /></code></td>
+              <td>${v.capaciteKg}&nbsp;kg</td>
               <td style="text-align:right">
                 <form method="post" action="${ctx}/profil" onsubmit="return confirm('Retirer ce véhicule ?')">
                   <input type="hidden" name="csrf" value="${csrf}">
@@ -63,12 +74,15 @@
         <div class="ligne-champs">
           <div class="champ"><label for="type">Type</label>
             <select id="type" name="type">
-              <c:forEach var="t" items="${typesVehicule}"><option value="${t}">${t.libelle}</option></c:forEach>
+              <c:forEach var="t" items="${typesVehicule}"><option value="${t}">${t.libelle} (${t.capaciteMax} kg max)</option></c:forEach>
             </select></div>
           <div class="champ"><label for="marque">Marque / modèle</label>
             <input type="text" id="marque" name="marque" maxlength="60"></div>
           <div class="champ"><label for="immatriculation">Immatriculation</label>
-            <input type="text" id="immatriculation" name="immatriculation" required maxlength="20" placeholder="215 TU 4521"></div>
+            <input type="text" id="immatriculation" name="immatriculation" required maxlength="20" placeholder="215 TU 4521"
+                   pattern="\s*[0-9]{1,3}\s*(TU|tu|تونس)\s*[0-9]{1,4}\s*" title="Format tunisien : 123 TU 4567"></div>
+          <div class="champ"><label for="capaciteKg">Capacité (kg)</label>
+            <input type="number" id="capaciteKg" name="capaciteKg" required min="1" max="20000" placeholder="300"></div>
         </div>
         <button class="btn anime" type="submit"><svg class="ic tourne"><use href="#i-plus"/></svg>Ajouter le véhicule</button>
       </form>

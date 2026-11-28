@@ -40,7 +40,7 @@
                 <td><div class="cellule-titre"><img class="vignette" src="${ctx}/photo/don?id=${d.id}" alt="" loading="lazy">
                   <div><strong><c:out value="${d.titre}" /></strong><div class="small muted">${d.categorie.libelle}</div></div></div></td>
                 <td><c:out value="${d.donateur.nomComplet}" /></td>
-                <td><c:out value="${d.ville}" /></td>
+                <td><c:out value="${d.gouvernorat.libelle}" /></td>
                 <td class="small muted">${g:date(d.dateCreation)}</td>
                 <td><a class="btn btn-petit anime" href="${ctx}/dons/detail?id=${d.id}">Examiner<svg class="ic glisse-auto"><use href="#i-fleche"/></svg></a></td>
               </tr>
@@ -56,7 +56,7 @@
         <ul class="journal">
           <c:forEach var="d" items="${litiges}">
             <li><a href="${ctx}/dons/detail?id=${d.id}"><c:out value="${d.titre}" /></a>
-              <div class="quand"><c:out value="${d.ville}" /> · ${g:date(d.dateMaj)}</div></li>
+              <div class="quand"><c:out value="${d.gouvernorat.libelle}" /> · ${g:date(d.dateMaj)}</div></li>
           </c:forEach>
         </ul>
       </section>

@@ -34,7 +34,7 @@
               <tr>
                 <td><c:out value="${d.titre}" /><div class="small muted">${d.categorie.libelle}</div></td>
                 <td><c:out value="${d.donateur.nomComplet}" /></td>
-                <td><c:out value="${d.ville}" /></td>
+                <td><c:out value="${d.gouvernorat.libelle}" /></td>
                 <td class="small">${g:date(d.dateCreation)}</td>
                 <td><a class="btn btn-petit" href="${ctx}/dons/detail?id=${d.id}">Examiner</a></td>
               </tr>
@@ -49,7 +49,7 @@
         <h2>Litiges à traiter</h2>
         <c:forEach var="d" items="${litiges}">
           <p><a href="${ctx}/dons/detail?id=${d.id}"><c:out value="${d.titre}" /></a>
-            <span class="small muted">· <c:out value="${d.ville}" /> · ${g:date(d.dateMaj)}</span></p>
+            <span class="small muted">· <c:out value="${d.gouvernorat.libelle}" /> · ${g:date(d.dateMaj)}</span></p>
         </c:forEach>
       </div>
     </c:if>

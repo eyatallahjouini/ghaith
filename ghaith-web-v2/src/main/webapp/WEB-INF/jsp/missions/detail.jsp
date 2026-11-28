@@ -21,8 +21,8 @@
       <dl class="infos">
         <dt><svg class="ic"><use href="#i-profil"/></svg>Donateur</dt><dd><c:out value="${don.donateur.nomComplet}" /></dd>
         <dt><svg class="ic"><use href="#i-tel"/></svg>Téléphone</dt><dd><a href="tel:${fn:escapeXml(don.telephoneContact)}"><c:out value="${don.telephoneContact}" /></a></dd>
-        <dt><svg class="ic"><use href="#i-lieu"/></svg>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" />, <c:out value="${don.ville}" /></dd>
-        <dt><svg class="ic"><use href="#i-colis"/></svg>Quantité</dt><dd><c:out value="${don.quantite}" /></dd>
+        <dt><svg class="ic"><use href="#i-lieu"/></svg>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" />, <c:out value="${don.gouvernorat.libelle}" /></dd>
+        <dt><svg class="ic"><use href="#i-colis"/></svg>Quantité</dt><dd><c:out value="${don.quantite}" /> · ${don.poidsKg}&nbsp;kg</dd>
       </dl>
       <c:if test="${monTour and s == 'AFFECTE'}">
         <form method="post" enctype="multipart/form-data" action="${ctx}/missions/recuperation" style="margin-top:20px">
@@ -106,8 +106,10 @@
         <c:otherwise>
           <div class="qr-boite">
             <div class="qr-cadre"><img src="${ctx}/missions/qr?id=${mission.id}" alt="QR code de confirmation de livraison" width="220" height="220"><span class="scan" aria-hidden="true"></span></div>
+            <p class="small" style="margin:0">Ou code de livraison&nbsp;:</p>
+            <p class="code-court" style="font-size:2rem;font-weight:700;letter-spacing:.3em;margin:0"><c:out value="${mission.codeCourt}" /></p>
             <span class="badge s-AFFECTE sans-point">À usage unique · jusqu'au ${g:date(mission.qrExpiration)}</span>
-            <p class="small muted" style="margin:0">À la livraison, le bénéficiaire scanne ce code avec son téléphone pour confirmer la réception.</p>
+            <p class="small muted" style="margin:0">À la livraison, le bénéficiaire scanne le QR code, ou saisit ces 6 chiffres sur la page de son lien personnel.</p>
             <details style="width:100%;text-align:left">
               <summary class="small">Lien du QR code (démo sans téléphone)</summary>
               <p class="lien-copie"><a href="<c:out value='${lienConfirmation}'/>" target="_blank" rel="noopener"><c:out value="${lienConfirmation}" /></a></p>
