@@ -32,7 +32,7 @@ public class ProfilServlet extends BaseServlet {
         Utilisateur moi = moi(req);
         String action = req.getParameter("action");
         if ("coordonnees".equals(action)) {
-            utilisateurService.modifierProfil(moi, req.getParameter("telephone"), req.getParameter("ville"));
+            utilisateurService.modifierProfil(moi, req.getParameter("telephone"), req.getParameter("gouvernorat"));
             succes(req, "Coordonnées enregistrées.");
         } else if ("motDePasse".equals(action)) {
             utilisateurService.changerMotDePasse(moi, req.getParameter("actuel"), req.getParameter("nouveau"),
@@ -40,7 +40,7 @@ public class ProfilServlet extends BaseServlet {
             succes(req, "Mot de passe modifié.");
         } else if ("ajouterVehicule".equals(action)) {
             utilisateurService.ajouterVehicule(moi, req.getParameter("type"), req.getParameter("marque"),
-                    req.getParameter("immatriculation"));
+                    req.getParameter("immatriculation"), req.getParameter("capaciteKg"));
             succes(req, "Véhicule ajouté : vous pouvez maintenant accepter des missions de transport.");
         } else if ("retirerVehicule".equals(action)) {
             utilisateurService.retirerVehicule(moi, Validation.id(req.getParameter("vehiculeId")));

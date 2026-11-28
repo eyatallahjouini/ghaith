@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 /**
  * Transport d'un don par un benevole. Contient le QR code de livraison :
- * jeton a usage unique, avec une date d'expiration.
+ * jeton a usage unique, avec une date d'expiration, et le code court a 6 chiffres equivalent.
  * Un don peut avoir plusieurs missions dans le temps (si un benevole abandonne),
  * mais une seule mission non annulee.
  */
@@ -44,6 +44,13 @@ public class Mission {
     @Column(unique = true, length = 64)
     private String qrToken;
 
+    /**
+     * Code court a 6 chiffres, genere en meme temps que le QR code (meme expiration, meme usage unique).
+     * Le beneficiaire peut le saisir sur sa page (lien secret) au lieu de scanner le QR code.
+     */
+    @Column(length = 6)
+    private String codeCourt;
+
     private LocalDateTime qrExpiration;
 
     @Column(nullable = false)
@@ -73,6 +80,8 @@ public class Mission {
     public void setDateConfirmation(LocalDateTime dateConfirmation) { this.dateConfirmation = dateConfirmation; }
     public String getQrToken() { return qrToken; }
     public void setQrToken(String qrToken) { this.qrToken = qrToken; }
+    public String getCodeCourt() { return codeCourt; }
+    public void setCodeCourt(String codeCourt) { this.codeCourt = codeCourt; }
     public LocalDateTime getQrExpiration() { return qrExpiration; }
     public void setQrExpiration(LocalDateTime qrExpiration) { this.qrExpiration = qrExpiration; }
     public boolean isQrUtilise() { return qrUtilise; }

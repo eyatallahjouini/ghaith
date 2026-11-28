@@ -44,10 +44,9 @@ public class MissionServlet extends BaseServlet {
         Utilisateur moi = moi(req);
         switch (action) {
             case "/": {
-                String ville = req.getParameter("ville");
                 List<Mission> missions = missionDao.parTransporteur(moi.getId());
-                req.setAttribute("ville", ville);
-                req.setAttribute("disponibles", donDao.disponiblesPour(moi.getId(), ville));
+                // Regle de zone : uniquement les dons du gouvernorat du benevole
+                req.setAttribute("disponibles", donDao.disponiblesPour(moi.getId(), moi.getGouvernorat()));
                 req.setAttribute("enCours", missions.stream().filter(m -> m.getStatut() == StatutMission.EN_COURS).collect(Collectors.toList()));
                 req.setAttribute("terminees", missions.stream().filter(m -> m.getStatut() != StatutMission.EN_COURS).collect(Collectors.toList()));
                 req.setAttribute("vehicules", vehiculeDao.actifsDe(moi.getId()));

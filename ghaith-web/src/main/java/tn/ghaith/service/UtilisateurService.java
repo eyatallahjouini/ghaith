@@ -3,6 +3,7 @@ package tn.ghaith.service;
 import tn.ghaith.dao.JpaUtil;
 import tn.ghaith.dao.UtilisateurDao;
 import tn.ghaith.dao.VehiculeDao;
+import tn.ghaith.model.Gouvernorat;
 import tn.ghaith.model.Role;
 import tn.ghaith.model.TypeVehicule;
 import tn.ghaith.model.Utilisateur;
@@ -16,14 +17,14 @@ public class UtilisateurService {
     private final UtilisateurDao utilisateurDao = new UtilisateurDao();
     private final VehiculeDao vehiculeDao = new VehiculeDao();
 
-    public Utilisateur inscrire(String nom, String prenom, String email, String telephone, String ville,
+    public Utilisateur inscrire(String nom, String prenom, String email, String telephone, String gouvernorat,
                                 String motDePasse, String confirmation) {
         Utilisateur u = new Utilisateur();
         u.setNom(Validation.obligatoire(nom, "Nom", 60));
         u.setPrenom(Validation.obligatoire(prenom, "Prénom", 60));
         u.setEmail(Validation.email(email));
         u.setTelephone(Validation.telephone(telephone, "Téléphone"));
-        u.setVille(Validation.obligatoire(ville, "Ville", 60));
+        u.setGouvernorat(Validation.gouvernorat(gouvernorat));
         verifierMotDePasse(motDePasse, confirmation);
         if (utilisateurDao.parEmail(u.getEmail()).isPresent()) {
             throw new MetierException("Un compte existe déjà avec cet email.", 409);
@@ -40,12 +41,12 @@ public class UtilisateurService {
                 .filter(u -> PasswordUtil.verifier(motDePasse, u.getMotDePasse()));
     }
 
-    public void modifierProfil(Utilisateur u, String telephone, String ville) {
+    public void modifierProfil(Utilisateur u, String telephone, String gouvernorat) {
         String tel = Validation.telephone(telephone, "Téléphone");
-        String v = Validation.obligatoire(ville, "Ville", 60);
+        Gouvernorat g = Validation.gouvernorat(gouvernorat);
         JpaUtil.tx(() -> {
             u.setTelephone(tel);
-            u.setVille(v);
+            u.setGouvernorat(g);
         });
     }
 
@@ -55,11 +56,18 @@ public class UtilisateurService {
         JpaUtil.tx(() -> u.setMotDePasse(PasswordUtil.hacher(nouveau)));
     }
 
-    public Vehicule ajouterVehicule(Utilisateur proprietaire, String type, String marque, String immatriculation) {
+    /**
+     * Declarer un vehicule (= devenir benevole). Regles : plaque au format tunisien et unique,
+     * capacite en kg plausible pour le type (1 a 50 kg pour une moto, etc.).
+     */
+    public Vehicule ajouterVehicule(Utilisateur proprietaire, String type, String marque, String immatriculation,
+                                    String capaciteKg) {
         Vehicule v = new Vehicule();
         v.setType(Validation.enumeration(TypeVehicule.class, type, "Type de véhicule"));
         v.setMarque(Validation.optionnel(marque, "Marque", 60));
-        v.setImmatriculation(Validation.obligatoire(immatriculation, "Immatriculation", 20).toUpperCase());
+        v.setImmatriculation(Validation.immatriculation(immatriculation));
+        v.setCapaciteKg(Validation.entier(capaciteKg, "Capacité (kg) pour un(e) " + v.getType().getLibelle().toLowerCase(),
+                1, v.getType().getCapaciteMax()));
         if (vehiculeDao.immatriculationExiste(v.getImmatriculation())) {
             throw new MetierException("Ce véhicule est déjà enregistré.", 409);
         }

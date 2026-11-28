@@ -15,6 +15,14 @@ public class Don {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Verrou optimiste : Hibernate incremente ce numero a chaque modification.
+     * Si deux personnes modifient le meme don en meme temps, la seconde ecriture
+     * echoue (OptimisticLockException -> message "modifie entre-temps", code 409).
+     */
+    @Version
+    private Long version;
+
     @Column(nullable = false, length = 120)
     private String titre;
 
@@ -25,20 +33,21 @@ public class Don {
     @Column(nullable = false, length = 30)
     private CategorieDon categorie;
 
-    /** Texte libre : "3 sacs", "1 armoire", "20 kg"... */
+    /** Texte libre : "3 sacs", "1 armoire"... */
     @Column(length = 60)
     private String quantite;
 
-    /** Plus petit vehicule capable de transporter le don. */
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private TypeVehicule vehiculeMinimum = TypeVehicule.VOITURE;
+    /** Poids estime en kg (obligatoire) : compare a la capacite du vehicule du benevole. */
+    @Column(name = "poids_kg", nullable = false)
+    private Integer poidsKg;
 
     @Column(nullable = false, length = 250)
     private String adresseRecuperation;
 
-    @Column(nullable = false, length = 60)
-    private String ville;
+    /** Zone du don : seuls les benevoles du meme gouvernorat peuvent le transporter. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Gouvernorat gouvernorat;
 
     @Column(nullable = false, length = 20)
     private String telephoneContact;
@@ -106,12 +115,13 @@ public class Don {
     public void setCategorie(CategorieDon categorie) { this.categorie = categorie; }
     public String getQuantite() { return quantite; }
     public void setQuantite(String quantite) { this.quantite = quantite; }
-    public TypeVehicule getVehiculeMinimum() { return vehiculeMinimum; }
-    public void setVehiculeMinimum(TypeVehicule vehiculeMinimum) { this.vehiculeMinimum = vehiculeMinimum; }
+    public Integer getPoidsKg() { return poidsKg; }
+    public void setPoidsKg(Integer poidsKg) { this.poidsKg = poidsKg; }
     public String getAdresseRecuperation() { return adresseRecuperation; }
     public void setAdresseRecuperation(String adresseRecuperation) { this.adresseRecuperation = adresseRecuperation; }
-    public String getVille() { return ville; }
-    public void setVille(String ville) { this.ville = ville; }
+    public Gouvernorat getGouvernorat() { return gouvernorat; }
+    public void setGouvernorat(Gouvernorat gouvernorat) { this.gouvernorat = gouvernorat; }
+    public Long getVersion() { return version; }
     public String getTelephoneContact() { return telephoneContact; }
     public void setTelephoneContact(String telephoneContact) { this.telephoneContact = telephoneContact; }
     public StatutDon getStatut() { return statut; }

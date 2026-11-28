@@ -1,25 +1,25 @@
 package tn.ghaith.model;
 
+/**
+ * Type de vehicule. La regle de transport porte sur le POIDS :
+ * un don de 400 kg ne peut pas partir dans un vehicule qui porte 200 kg (voir DonService.accepterMission).
+ * capaciteMax sert seulement a refuser une capacite declaree absurde (une moto qui porterait 2 tonnes).
+ */
 public enum TypeVehicule {
-    MOTO("Moto", 1),
-    VOITURE("Voiture", 2),
-    CAMIONNETTE("Camionnette", 3),
-    CAMION("Camion", 4);
+    MOTO("Moto", 50),
+    VOITURE("Voiture", 500),
+    CAMIONNETTE("Camionnette", 1500),
+    CAMION("Camion", 20000);
 
     private final String libelle;
-    /** Plus le niveau est grand, plus le vehicule peut transporter de gros dons. */
-    private final int niveau;
+    /** Charge maximale (kg) qu'on accepte de declarer pour ce type. */
+    private final int capaciteMax;
 
-    TypeVehicule(String libelle, int niveau) {
+    TypeVehicule(String libelle, int capaciteMax) {
         this.libelle = libelle;
-        this.niveau = niveau;
+        this.capaciteMax = capaciteMax;
     }
 
     public String getLibelle() { return libelle; }
-    public int getNiveau() { return niveau; }
-
-    /** Regle metier : une moto ne peut pas transporter une armoire. */
-    public boolean peutTransporter(TypeVehicule minimumDemande) {
-        return this.niveau >= minimumDemande.niveau;
-    }
+    public int getCapaciteMax() { return capaciteMax; }
 }

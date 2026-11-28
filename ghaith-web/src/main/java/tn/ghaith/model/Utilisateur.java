@@ -29,10 +29,12 @@ public class Utilisateur {
     @Column(length = 20)
     private String telephone;
 
-    @Column(length = 60)
-    private String ville;
+    /** Zone de l'utilisateur : un benevole ne transporte que les dons de son gouvernorat. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Gouvernorat gouvernorat;
 
-    /** Jamais le mot de passe en clair : sel + hachage PBKDF2 (voir PasswordUtil). */
+    /** Jamais le mot de passe en clair : hachage BCrypt avec sel (voir PasswordUtil). */
     @Column(name = "mot_de_passe", nullable = false, length = 200)
     private String motDePasse;
 
@@ -42,6 +44,13 @@ public class Utilisateur {
 
     @Column(nullable = false)
     private boolean actif = true;
+
+    /**
+     * Transporteur suspendu : un beneficiaire a signale "Non recu" (LITIGE) sur une de ses livraisons.
+     * Il ne peut plus accepter de mission tant que l'administrateur n'a pas resolu le litige.
+     */
+    @Column(nullable = false)
+    private boolean suspendu = false;
 
     @Column(nullable = false)
     private LocalDateTime dateInscription = LocalDateTime.now();
@@ -65,8 +74,10 @@ public class Utilisateur {
     public void setEmail(String email) { this.email = email; }
     public String getTelephone() { return telephone; }
     public void setTelephone(String telephone) { this.telephone = telephone; }
-    public String getVille() { return ville; }
-    public void setVille(String ville) { this.ville = ville; }
+    public Gouvernorat getGouvernorat() { return gouvernorat; }
+    public void setGouvernorat(Gouvernorat gouvernorat) { this.gouvernorat = gouvernorat; }
+    public boolean isSuspendu() { return suspendu; }
+    public void setSuspendu(boolean suspendu) { this.suspendu = suspendu; }
     public String getMotDePasse() { return motDePasse; }
     public void setMotDePasse(String motDePasse) { this.motDePasse = motDePasse; }
     public Role getRole() { return role; }

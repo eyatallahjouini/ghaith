@@ -3,6 +3,7 @@ package tn.ghaith.dao;
 import jakarta.persistence.TypedQuery;
 import tn.ghaith.model.CategorieDon;
 import tn.ghaith.model.Don;
+import tn.ghaith.model.Gouvernorat;
 import tn.ghaith.model.StatutDon;
 
 import java.time.LocalDate;
@@ -36,7 +37,7 @@ public class DonDao extends GenericDao<Don> {
 
     /**
      * Requete parametree n°3, AVEC JOINTURE : les dons recus par une association
-     * (JOIN sur l'association, filtre sur sa ville et sur une liste de statuts).
+     * (JOIN sur l'association, filtre sur une liste de statuts).
      */
     public List<Don> parAssociation(Long associationId, Collection<StatutDon> statuts) {
         return em().createQuery(
@@ -57,29 +58,27 @@ public class DonDao extends GenericDao<Don> {
 
     /**
      * Les dons valides qu'un benevole peut transporter : pas les siens,
-     * et filtrables par ville.
+     * et UNIQUEMENT ceux de son gouvernorat (regle de zone, appliquee ici dans la requete
+     * et revérifiee dans DonService.accepterMission).
      */
-    public List<Don> disponiblesPour(Long utilisateurId, String ville) {
-        StringBuilder jpql = new StringBuilder(
-            "SELECT d FROM Don d JOIN FETCH d.association a " +
-            "WHERE d.statut = :statut AND d.donateur.id <> :moi");
-        if (ville != null && !ville.isBlank()) jpql.append(" AND LOWER(d.ville) = LOWER(:ville)");
-        jpql.append(" ORDER BY d.dateLimite ASC NULLS LAST, d.dateCreation ASC");
-
-        TypedQuery<Don> q = em().createQuery(jpql.toString(), Don.class)
+    public List<Don> disponiblesPour(Long utilisateurId, Gouvernorat gouvernorat) {
+        return em().createQuery(
+                "SELECT d FROM Don d JOIN FETCH d.association a " +
+                "WHERE d.statut = :statut AND d.donateur.id <> :moi AND d.gouvernorat = :gouvernorat " +
+                "ORDER BY d.dateLimite ASC NULLS LAST, d.dateCreation ASC", Don.class)
             .setParameter("statut", StatutDon.VALIDE)
-            .setParameter("moi", utilisateurId);
-        if (ville != null && !ville.isBlank()) q.setParameter("ville", ville.trim());
-        return q.getResultList();
+            .setParameter("moi", utilisateurId)
+            .setParameter("gouvernorat", gouvernorat)
+            .getResultList();
     }
 
     /** Recherche multi-criteres de l'administrateur (chaque critere est optionnel). */
-    public List<Don> rechercher(StatutDon statut, CategorieDon categorie, String ville, String motCle) {
+    public List<Don> rechercher(StatutDon statut, CategorieDon categorie, Gouvernorat gouvernorat, String motCle) {
         StringBuilder jpql = new StringBuilder("SELECT d FROM Don d JOIN FETCH d.donateur u WHERE 1 = 1");
         Map<String, Object> params = new HashMap<>();
         if (statut != null) { jpql.append(" AND d.statut = :statut"); params.put("statut", statut); }
         if (categorie != null) { jpql.append(" AND d.categorie = :categorie"); params.put("categorie", categorie); }
-        if (ville != null && !ville.isBlank()) { jpql.append(" AND LOWER(d.ville) = LOWER(:ville)"); params.put("ville", ville.trim()); }
+        if (gouvernorat != null) { jpql.append(" AND d.gouvernorat = :gouvernorat"); params.put("gouvernorat", gouvernorat); }
         if (motCle != null && !motCle.isBlank()) {
             jpql.append(" AND (LOWER(d.titre) LIKE :mot OR LOWER(d.description) LIKE :mot OR LOWER(u.nom) LIKE :mot)");
             params.put("mot", "%" + motCle.trim().toLowerCase() + "%");
@@ -110,8 +109,8 @@ public class DonDao extends GenericDao<Don> {
         return resultat;
     }
 
-    /** Pour l'API REST : liste filtrable par statut et par ville. */
-    public List<Don> lister(StatutDon statut, String ville) {
-        return rechercher(statut, null, ville, null);
+    /** Pour l'API REST : liste filtrable par statut et par gouvernorat. */
+    public List<Don> lister(StatutDon statut, Gouvernorat gouvernorat) {
+        return rechercher(statut, null, gouvernorat, null);
     }
 }

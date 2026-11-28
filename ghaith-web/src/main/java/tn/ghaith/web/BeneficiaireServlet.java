@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
  *  GET  /beneficiaire?t=JETON              ses dons et leur avancement
  *  GET  /beneficiaire/photo?t=JETON&id=    photo d'un de ses dons
  *  POST /beneficiaire/litige               signaler un probleme sur un don livre
+ *  POST /beneficiaire/code                 confirmer la reception avec le code a 6 chiffres du benevole
  */
 @WebServlet(name = "BeneficiaireServlet", urlPatterns = {"/beneficiaire", "/beneficiaire/*"})
 public class BeneficiaireServlet extends BaseServlet {
@@ -58,8 +59,13 @@ public class BeneficiaireServlet extends BaseServlet {
         Beneficiaire b = chargerParJeton(req);
         Don don = donDao.trouver(Validation.id(req.getParameter("donId")))
                 .orElseThrow(() -> MetierException.introuvable("Don"));
-        donService.signalerLitige(b, don, req.getParameter("description"));
-        succes(req, "Votre signalement a été transmis à l'équipe Ghaith.");
+        if ("/code".equals(req.getPathInfo())) {
+            donService.confirmerParCode(b, don, req.getParameter("code"));
+            succes(req, "Merci ! La réception de « " + don.getTitre() + " » est confirmée.");
+        } else {
+            donService.signalerLitige(b, don, req.getParameter("description"));
+            succes(req, "Votre signalement a été transmis à l'équipe Ghaith.");
+        }
         rediriger(req, resp, "/beneficiaire?t=" + URLEncoder.encode(b.getToken(), StandardCharsets.UTF_8));
     }
 

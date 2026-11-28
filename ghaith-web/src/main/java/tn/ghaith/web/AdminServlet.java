@@ -49,7 +49,8 @@ public class AdminServlet extends BaseServlet {
             case "/dons": {
                 StatutDon statut = Validation.enumerationOptionnelle(StatutDon.class, req.getParameter("statut"));
                 CategorieDon categorie = Validation.enumerationOptionnelle(CategorieDon.class, req.getParameter("categorie"));
-                req.setAttribute("dons", donDao.rechercher(statut, categorie, req.getParameter("ville"), req.getParameter("q")));
+                Gouvernorat gouvernorat = Gouvernorat.depuisTexte(req.getParameter("gouvernorat"));
+                req.setAttribute("dons", donDao.rechercher(statut, categorie, gouvernorat, req.getParameter("q")));
                 req.setAttribute("statuts", StatutDon.values());
                 req.setAttribute("categories", CategorieDon.values());
                 vue(req, resp, "admin/dons");

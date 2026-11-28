@@ -28,7 +28,7 @@ public class InscriptionServlet extends BaseServlet {
         try {
             Utilisateur u = utilisateurService.inscrire(
                     req.getParameter("nom"), req.getParameter("prenom"), req.getParameter("email"),
-                    req.getParameter("telephone"), req.getParameter("ville"),
+                    req.getParameter("telephone"), req.getParameter("gouvernorat"),
                     req.getParameter("motDePasse"), req.getParameter("confirmation"));
             req.getSession().invalidate();
             req.getSession(true).setAttribute("utilisateur", new UtilisateurSession(u));

@@ -4,6 +4,7 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import tn.ghaith.dao.JpaUtil;
+import tn.ghaith.model.Gouvernorat;
 import tn.ghaith.service.DonService;
 
 import java.util.concurrent.Executors;
@@ -27,6 +28,8 @@ public class DemarrageListener implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         System.setProperty("java.awt.headless", "true");
+        // Liste des 24 gouvernorats, disponible dans toutes les JSP : ${gouvernorats}
+        sce.getServletContext().setAttribute("gouvernorats", Gouvernorat.values());
         JpaUtil.init();
         JpaUtil.horsRequete(() -> {
             try {

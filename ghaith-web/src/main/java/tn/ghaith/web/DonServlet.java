@@ -128,7 +128,9 @@ public class DonServlet extends BaseServlet {
         boolean estDonateur = don.getDonateur().getId().equals(moi.getId());
         boolean estTransporteur = don.getMissions().stream()
                 .anyMatch(m -> m.getTransporteur().getId().equals(moi.getId()));
-        if (!moi.isAdmin() && !estDonateur && !estTransporteur && don.getStatut() != StatutDon.VALIDE) {
+        // Un don valide n'est visible que des benevoles de son gouvernorat (regle de zone)
+        boolean visibleCommeBenevole = don.getStatut() == StatutDon.VALIDE && don.getGouvernorat() == moi.getGouvernorat();
+        if (!moi.isAdmin() && !estDonateur && !estTransporteur && !visibleCommeBenevole) {
             throw MetierException.interdit("Ce don n'est pas visible pour vous.");
         }
         req.setAttribute("don", don);
@@ -137,8 +139,9 @@ public class DonServlet extends BaseServlet {
         req.setAttribute("estTransporteur", estTransporteur);
 
         if (don.getStatut() == StatutDon.VALIDE && !estDonateur && !moi.isAdmin()) {
+            // Seuls les vehicules dont la capacite (kg) suffit pour le poids du don sont proposes
             List<Vehicule> compatibles = vehiculeDao.actifsDe(moi.getId()).stream()
-                    .filter(v -> v.getType().peutTransporter(don.getVehiculeMinimum()))
+                    .filter(v -> DonService.peutPorter(v, don))
                     .collect(Collectors.toList());
             req.setAttribute("vehiculesCompatibles", compatibles);
             req.setAttribute("aDesVehicules", !vehiculeDao.actifsDe(moi.getId()).isEmpty());
@@ -159,11 +162,10 @@ public class DonServlet extends BaseServlet {
         if (don.getId() == null && don.getTelephoneContact() == null) {
             Utilisateur moi = moi(req);
             don.setTelephoneContact(moi.getTelephone());
-            don.setVille(moi.getVille());
+            don.setGouvernorat(moi.getGouvernorat());
         }
         req.setAttribute("don", don);
         req.setAttribute("categories", CategorieDon.values());
-        req.setAttribute("typesVehicule", TypeVehicule.values());
     }
 
     /** Recopie les champs du formulaire dans un objet Don (non enregistre). */
@@ -173,10 +175,9 @@ public class DonServlet extends BaseServlet {
         d.setDescription(req.getParameter("description"));
         d.setCategorie(Validation.enumerationOptionnelle(CategorieDon.class, req.getParameter("categorie")));
         d.setQuantite(req.getParameter("quantite"));
-        TypeVehicule tv = Validation.enumerationOptionnelle(TypeVehicule.class, req.getParameter("vehiculeMinimum"));
-        d.setVehiculeMinimum(tv == null ? TypeVehicule.VOITURE : tv);
+        d.setPoidsKg(Validation.entierOptionnel(req.getParameter("poidsKg")));
         d.setAdresseRecuperation(req.getParameter("adresseRecuperation"));
-        d.setVille(req.getParameter("ville"));
+        d.setGouvernorat(Gouvernorat.depuisTexte(req.getParameter("gouvernorat")));
         d.setTelephoneContact(req.getParameter("telephoneContact"));
         String limite = req.getParameter("dateLimite");
         if (limite != null && !limite.isBlank()) {

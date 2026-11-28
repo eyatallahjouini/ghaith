@@ -3,7 +3,9 @@ package tn.ghaith.dao;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.Persistence;
+import tn.ghaith.service.MetierException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -80,8 +82,20 @@ public final class JpaUtil {
             return resultat;
         } catch (RuntimeException e) {
             if (proprietaire && t.isActive()) t.rollback();
+            if (estConflitDeVersion(e)) {
+                // @Version (verrou optimiste) : quelqu'un a modifie la meme ligne pendant notre traitement
+                throw new MetierException("Ces données viennent d'être modifiées par quelqu'un d'autre. "
+                        + "Rechargez la page et recommencez.", 409);
+            }
             throw e;
         }
+    }
+
+    private static boolean estConflitDeVersion(Throwable e) {
+        for (Throwable c = e; c != null; c = c.getCause()) {
+            if (c instanceof OptimisticLockException || c instanceof org.hibernate.StaleStateException) return true;
+        }
+        return false;
     }
 
     /** Pour le code hors requete HTTP (initialisation, taches planifiees). */
