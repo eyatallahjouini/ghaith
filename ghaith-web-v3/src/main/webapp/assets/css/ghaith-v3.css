@@ -1,27 +1,6 @@
-/* =====================================================================
-   Ghaith v3 · design system « Lagon poudré · verre dépoli » (glassmorphism)
-   ---------------------------------------------------------------------
-   Base : le design system v2 (mêmes classes, mêmes JSP) + une couche VERRE (section 11) :
-   - fond « aurore » fixe : taches aux couleurs de la marque qui dérivent lentement
-   - surfaces translucides floutées (backdrop-filter) à 3 niveaux : léger / normal / fort
-   - liseré clair + reflet intérieur qui imitent l'épaisseur du verre
-   - reflet lumineux qui suit la souris sur les cartes cliquables
-   Accessibilité : texte toujours foncé, gris assombris pour rester >= 4,5:1 sur le verre,
-   bord des champs >= 3:1, repli OPAQUE si le navigateur ne gère pas le flou, si l'utilisateur
-   demande « moins de transparence », « plus de contraste » ou le mode contraste élevé (section 12).
-   ---------------------------------------------------------------------
-   1. Jetons (couleurs, espacements, ombres, rayons, courbes d'animation)
-   2. Base et typographie
-   3. Icônes animées
-   4. Boutons et micro-interactions
-   5. Coquille publique (barre du haut + hero vidéo)
-   6. Coquille connectée (barre latérale DROITE animée + barre du haut)
-   7. Composants : cartes, chiffres, badges de statut, tableaux, formulaires,
-      étapes, journal, galerie, toasts, états vides
-   8. Pages spécifiques (accueil, connexion, détail, QR, stats)
-   9. Animations (révélation au scroll, transitions de page)
-  10. Accessibilité : prefers-reduced-motion
-   ===================================================================== */
+/* Ghaith - feuille de style (palette Lagon poudré, effet verre dépoli).
+   Mêmes classes que la v2, plus la couche verre (sections 11 et 12).
+   Si le navigateur ne gère pas le flou, on repasse sur des fonds opaques. */
 
 /* ---------- 1. Jetons ---------- */
 :root{

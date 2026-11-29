@@ -1,18 +1,6 @@
-/* =====================================================================
-   Ghaith v2 · design system « Lagon poudré en mouvement »
-   ---------------------------------------------------------------------
-   1. Jetons (couleurs, espacements, ombres, rayons, courbes d'animation)
-   2. Base et typographie
-   3. Icônes animées
-   4. Boutons et micro-interactions
-   5. Coquille publique (barre du haut + hero vidéo)
-   6. Coquille connectée (barre latérale DROITE animée + barre du haut)
-   7. Composants : cartes, chiffres, badges de statut, tableaux, formulaires,
-      étapes, journal, galerie, toasts, états vides
-   8. Pages spécifiques (accueil, connexion, détail, QR, stats)
-   9. Animations (révélation au scroll, transitions de page)
-  10. Accessibilité : prefers-reduced-motion
-   ===================================================================== */
+/* Ghaith - feuille de style principale (palette Lagon poudré).
+   Sections : jetons, base, icônes, boutons, pages publiques, espace connecté,
+   composants, pages, animations, accessibilité. */
 
 /* ---------- 1. Jetons ---------- */
 :root{

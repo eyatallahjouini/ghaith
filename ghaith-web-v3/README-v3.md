@@ -2,9 +2,9 @@
 
 La **v1** (`ghaith-web/`) et la **v2** (`ghaith-web-v2/`) ne sont pas modifiées. Comme la v2, ce dossier ne contient
 que la **couche vue** : le code Java (entités, DAO, services, servlets, ressource JAX-RS, filtres) est repris tel quel
-depuis `../ghaith-web/src/main/java` (plugin `build-helper-maven-plugin`). Les corrections du backend
-(JAX-RS, BCrypt, verrou de mission, gouvernorat, poids/capacité en kg, code court, suspension au litige)
-sont donc incluses automatiquement.
+depuis `../ghaith-web/src/main/java` (plugin `build-helper-maven-plugin`). Toute évolution du backend
+(API JAX-RS, BCrypt, verrou de mission, gouvernorat, poids/capacité en kg, code court, suspension au litige)
+est donc reprise automatiquement.
 
 | | v1 | v2 | v3 |
 |---|---|---|---|
@@ -50,7 +50,7 @@ icônes animées, toasts, confettis, QR code…). La v3 est une **nouvelle couch
   ou le mode contraste élevé de Windows (`forced-colors`).
 - `prefers-reduced-motion` : l'aurore ne bouge plus, toutes les animations de la v2 sont coupées.
 - Flou plus léger sur mobile (fluidité). Les tableaux défilent dans leur carte au lieu d'élargir la page.
-- Audit **axe-core (WCAG 2.1 A/AA) : 0 violation** sur 21 pages (public, utilisateur, transporteur, admin, bénéficiaire).
+- Vérification **axe-core (WCAG 2.1 A/AA) : 0 violation** sur 21 pages (public, utilisateur, transporteur, admin, bénéficiaire).
 
 ## Fichiers
 

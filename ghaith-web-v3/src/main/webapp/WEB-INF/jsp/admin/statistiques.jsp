@@ -6,8 +6,7 @@
 <div class="entete-page">
   <div>
     <h1>Statistiques</h1>
-    <p class="sous">Calculées par le service Spring Boot indépendant
-      (<a href="<c:out value='${serviceUrl}'/>/api/stats/resume" target="_blank" rel="noopener"><c:out value="${serviceUrl}" /></a>), en lecture seule sur la même base.</p>
+    <p class="sous">Bilan des dons, des missions et des bénévoles depuis le lancement.</p>
   </div>
 </div>
 
@@ -15,8 +14,8 @@
   <c:when test="${not serviceDisponible}">
     <div class="carte etat-vide">
       <svg class="ic ic-xl"><use href="#i-stats"/></svg>
-      <h2>Le service de statistiques ne répond pas</h2>
-      <p>Lancez-le avec <code>mvn spring-boot:run</code> dans le dossier <code>ghaith-stats</code>, puis rechargez la page.</p>
+      <h2>Statistiques indisponibles pour le moment</h2>
+      <p>Les chiffres ne peuvent pas être chargés. Réessayez dans quelques instants.</p>
       <a class="btn" href="${ctx}/admin/statistiques">Recharger</a>
     </div>
   </c:when>

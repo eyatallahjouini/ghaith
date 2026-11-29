@@ -14,9 +14,8 @@
     <div>
       <span class="surtitre" data-reveal style="--i:0"><span class="puce"><svg class="ic bat toujours" style="width:14px;height:14px"><use href="#i-goutte"/></svg></span>
         <span lang="ar" class="arabe">غيث</span>&nbsp;· la pluie qui fait du bien</span>
-      <h1 data-mots>Donner, transporter, recevoir&nbsp;: une solidarité
-        <span class="souligne">prouvée<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 50 4, 120 4, 196 12"/></svg></span>
-        de bout en bout.</h1>
+      <h1 data-mots>Vos dons en nature, livrés
+        <span class="souligne">près de chez vous<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 50 4, 120 4, 196 12"/></svg></span></h1>
       <p class="chapeau" data-reveal style="--i:3">Ghaith relie les donateurs, des citoyens bénévoles qui ont un véhicule et les bénéficiaires
         suivis par nos associations partenaires. Chaque livraison est prouvée par des photos, un QR code à usage unique
         et la confirmation du bénéficiaire.</p>
@@ -79,8 +78,8 @@
   <div class="conteneur">
     <div class="section-titre" data-reveal>
       <span class="etiquette">Comment ça marche</span>
-      <h2>Quatre étapes, zéro don perdu en route</h2>
-      <p class="muted">Du salon du donateur jusqu'à la porte du bénéficiaire, chaque passage de main est enregistré.</p>
+      <h2>Comment se passe un don</h2>
+      <p class="muted">Chaque étape est enregistrée, du dépôt jusqu'à la réception.</p>
     </div>
     <div class="parcours">
       <svg class="parcours-ligne" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true">
@@ -88,7 +87,7 @@
       </svg>
       <article class="etape-carte anime" data-reveal style="--i:0">
         <span class="num">01</span><div class="bulle"><svg class="ic ic-lg saut"><use href="#i-photo"/></svg></div>
-        <h3>Le donateur déclare</h3><p>Photo, adresse de récupération et numéro de téléphone, en deux minutes.</p>
+        <h3>Le donateur déclare</h3><p>Photo, adresse de récupération et numéro de téléphone.</p>
       </article>
       <article class="etape-carte anime" data-reveal style="--i:1">
         <span class="num">02</span><div class="bulle"><svg class="ic ic-lg trace"><use href="#i-bouclier"/></svg></div>
@@ -111,7 +110,7 @@
   <div class="conteneur">
     <div class="section-titre" data-reveal>
       <span class="etiquette">Confiance</span>
-      <h2>Trois preuves pour chaque livraison</h2>
+      <h2>Comment on vérifie chaque livraison</h2>
     </div>
     <div class="preuves-grille">
       <div class="preuve anime" data-reveal style="--i:0"><svg class="ic ic-xl saut"><use href="#i-photo"/></svg>
@@ -130,7 +129,7 @@
     <div class="appel" data-reveal="zoom">
       <div class="gouttes" aria-hidden="true"></div>
       <span class="etiquette">Rejoindre Ghaith</span>
-      <h2>Un objet qui dort chez vous peut changer une journée ailleurs.</h2>
+      <h2>Vous avez quelque chose à donner&nbsp;?</h2>
       <p class="muted" style="max-width:52ch;margin-inline:auto">Un seul compte pour donner et, si vous avez un véhicule, transporter des dons près de chez vous.</p>
       <div class="actions" style="justify-content:center;margin-top:24px">
         <a class="btn btn-grand anime" href="${ctx}/inscription"><svg class="ic saut"><use href="#i-plus"/></svg>Créer mon compte</a>

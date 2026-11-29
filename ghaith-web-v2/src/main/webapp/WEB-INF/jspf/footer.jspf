@@ -4,7 +4,7 @@
   </main>
   <footer class="app-pied">
     <span>Ghaith · <span lang="ar" dir="rtl">غيث</span> · dons en nature et transport solidaire</span>
-    <span>Projet Java EE · interface v2</span>
+    <span>© 2026 Ghaith</span>
   </footer>
 </div>
 </c:when>
@@ -16,7 +16,7 @@
 <footer class="pub-footer">
   <div class="conteneur">
     <img src="${ctx}/assets/brand/ghaith-logo-horizontal-serre.svg" alt="Ghaith غيث" width="69" height="36">
-    <span>Plateforme de dons en nature et de transport solidaire · Projet Java EE</span>
+    <span>Plateforme de dons en nature et de transport solidaire</span>
     <span lang="ar" dir="rtl" class="arabe">كل قطرة تصنع الفرق</span>
   </div>
 </footer>

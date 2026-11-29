@@ -111,7 +111,7 @@
             <span class="badge s-AFFECTE sans-point">À usage unique · jusqu'au ${g:date(mission.qrExpiration)}</span>
             <p class="small muted" style="margin:0">À la livraison, le bénéficiaire scanne le QR code, ou saisit ces 6 chiffres sur la page de son lien personnel.</p>
             <details style="width:100%;text-align:left">
-              <summary class="small">Lien du QR code (démo sans téléphone)</summary>
+              <summary class="small">Lien du QR code (sans scanner)</summary>
               <p class="lien-copie"><a href="<c:out value='${lienConfirmation}'/>" target="_blank" rel="noopener"><c:out value="${lienConfirmation}" /></a></p>
             </details>
           </div>

@@ -108,7 +108,7 @@
           <p class="small muted">À usage unique · valable jusqu'au ${g:date(mission.qrExpiration)}</p>
           <p class="small">À la livraison, le bénéficiaire scanne le QR code, ou saisit ces 6 chiffres sur la page de son lien personnel.</p>
           <details>
-            <summary class="small">Lien du QR code (démo sans téléphone)</summary>
+            <summary class="small">Lien du QR code (sans scanner)</summary>
             <p class="lien-copie"><a href="<c:out value='${lienConfirmation}'/>" target="_blank" rel="noopener"><c:out value="${lienConfirmation}" /></a></p>
           </details>
         </c:otherwise>

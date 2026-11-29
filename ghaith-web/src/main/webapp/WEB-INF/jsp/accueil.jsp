@@ -5,7 +5,7 @@
 <section class="hero">
   <div>
     <p class="arabe" lang="ar" dir="rtl" style="font-size:1.3rem;margin:0">غيث</p>
-    <h1>Donner, transporter, recevoir : la solidarité en nature, prouvée de bout en bout.</h1>
+    <h1>Vos dons en nature, livrés aux familles près de chez vous.</h1>
     <p class="muted">Ghaith relie les donateurs, des citoyens bénévoles qui ont un véhicule et les bénéficiaires
       suivis par nos associations partenaires. Chaque livraison est prouvée par des photos, un QR code à usage unique
       et la confirmation du bénéficiaire.</p>

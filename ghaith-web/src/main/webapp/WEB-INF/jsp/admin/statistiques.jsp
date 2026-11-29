@@ -6,16 +6,14 @@
 <div class="entete-page">
   <div>
     <h1>Statistiques</h1>
-    <p class="small muted" style="margin:0">Calculées par le service Spring Boot indépendant
-      (<a href="<c:out value='${serviceUrl}'/>/api/stats/resume" target="_blank" rel="noopener"><c:out value="${serviceUrl}" /></a>), en lecture seule sur la même base.</p>
+    <p class="small muted" style="margin:0">Bilan des dons, des missions et des bénévoles depuis le lancement.</p>
   </div>
 </div>
 
 <c:choose>
   <c:when test="${not serviceDisponible}">
     <div class="alerte alerte-erreur">
-      Le service de statistiques ne répond pas. Lancez-le avec <code>mvn spring-boot:run</code> dans le dossier
-      <code>ghaith-stats</code>, puis rechargez la page.
+      Les statistiques sont indisponibles pour le moment. Réessayez dans quelques instants.
     </div>
   </c:when>
   <c:otherwise>
