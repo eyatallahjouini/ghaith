@@ -11,10 +11,13 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Donnees de demonstration, chargees automatiquement au premier demarrage (base vide).
@@ -70,9 +73,9 @@ public final class DonneesDemo {
         AssociationPartenaire aTunis = association("Association Tunisienne de Solidarité", "Tunis",
                 "12 rue de Marseille, Tunis", "71234567", "contact@ats.tn", "Aide alimentaire et vestimentaire aux familles du Grand Tunis.");
         AssociationPartenaire aSfax = association("Sfax Entraide", "Sfax",
-                "Avenue Habib Bourguiba, Sfax", "74222333", "sfax.entraide@exemple.tn", "Équipement des familles et des écoles rurales.");
+                "Avenue Habib Bourguiba, Sfax", "74222333", "contact@sfax-entraide.tn", "Équipement des familles et des écoles rurales.");
         AssociationPartenaire aSousse = association("Croissant du Sahel", "Sousse",
-                "Rue Ibn Khaldoun, Sousse", "73444555", "sahel@exemple.tn", "Soutien aux personnes âgées et matériel médical.");
+                "Rue Ibn Khaldoun, Sousse", "73444555", "contact@croissant-sahel.tn", "Soutien aux personnes âgées et matériel médical.");
         AssociationPartenaire aBizerte = association("Bizerte Cœur Ouvert", "Bizerte",
                 "Corniche, Bizerte", "72555666", null, "Fournitures scolaires et jouets pour enfants.");
 
@@ -93,88 +96,88 @@ public final class DonneesDemo {
         // Chaque don est transporte par un benevole DU MEME gouvernorat, avec un vehicule assez grand.
         Don d;
         d = don(sarra, "Couffin alimentaire du mois", CategorieDon.ALIMENTAIRE, "4 cartons", 25,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(140));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(140));
         cheminComplet(d, admin, aTunis, bFamilleH, youssef, vYoussef, StatutDon.CONFIRME);
 
         d = don(sarra, "Vêtements d'hiver enfants", CategorieDon.VETEMENTS, "3 sacs", 8,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(118));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(118));
         cheminComplet(d, admin, aTunis, bFoyer, karim, vKarim, StatutDon.CONFIRME);
 
         d = don(amira, "Cartables et cahiers", CategorieDon.FOURNITURES_SCOLAIRES, "25 cartables", 60,
-                "Route de Tunis km 3, Sfax", Gouvernorat.SFAX, maintenant.minusDays(95));
+                "Route de Gremda km 4, Sfax", Gouvernorat.SFAX, maintenant.minusDays(95));
         cheminComplet(d, admin, aSfax, bEcole, walid, vWalid, StatutDon.CONFIRME);
 
         d = don(ines, "Fauteuil roulant", CategorieDon.MATERIEL_MEDICAL, "1 fauteuil", 18,
-                "Boulevard du 14 janvier, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(80));
+                "Rue de Monastir, Sahloul, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(80));
         cheminComplet(d, admin, aSousse, bAines, mehdi, vMehdi, StatutDon.CONFIRME);
 
         d = don(sarra, "Réfrigérateur en bon état", CategorieDon.ELECTROMENAGER, "1 réfrigérateur", 70,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(64));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(64));
         cheminComplet(d, admin, aTunis, bFamilleH, youssef, vYoussef, StatutDon.CONFIRME);
 
         d = don(amira, "Lot de jouets", CategorieDon.JOUETS, "2 cartons", 12,
-                "Route de Tunis km 3, Sfax", Gouvernorat.SFAX, maintenant.minusDays(50));
+                "Route de Gremda km 4, Sfax", Gouvernorat.SFAX, maintenant.minusDays(50));
         cheminComplet(d, admin, aSfax, bFamilleK, walid, vWalid, StatutDon.CONFIRME);
 
         d = don(ines, "Couvertures et draps", CategorieDon.VETEMENTS, "10 couvertures", 20,
-                "Boulevard du 14 janvier, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(33));
+                "Rue de Monastir, Sahloul, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(33));
         cheminComplet(d, admin, aSousse, bAines, mehdi, vMehdi, StatutDon.CONFIRME);
 
         d = don(sarra, "Armoire deux portes", CategorieDon.MEUBLES, "1 armoire", 90,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(21));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(21));
         cheminComplet(d, admin, aTunis, bFoyer, youssef, vYoussef, StatutDon.CONFIRME);
 
         // Litige : le beneficiaire a signale un probleme -> Mehdi (transporteur) est suspendu
-        d = don(ines, "Déambulateur", CategorieDon.MATERIEL_MEDICAL, "1", 6,
-                "Boulevard du 14 janvier, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(12));
+        d = don(ines, "Déambulateur", CategorieDon.MATERIEL_MEDICAL, "1 déambulateur", 6,
+                "Rue de Monastir, Sahloul, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(12));
         cheminComplet(d, admin, aSousse, bAines, mehdi, vMehdi, StatutDon.LITIGE);
         mehdi.setSuspendu(true);
 
         // ------------------------------------------------ Dons en cours (pour la demo en direct)
         d = don(sarra, "Machine à laver", CategorieDon.ELECTROMENAGER, "1 machine", 75,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(4));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(4));
         cheminComplet(d, admin, aTunis, bFamilleH, youssef, vYoussef, StatutDon.LIVRE);
 
         d = don(amira, "Manuels scolaires", CategorieDon.FOURNITURES_SCOLAIRES, "40 livres", 35,
-                "Route de Tunis km 3, Sfax", Gouvernorat.SFAX, maintenant.minusDays(3));
+                "Route de Gremda km 4, Sfax", Gouvernorat.SFAX, maintenant.minusDays(3));
         cheminComplet(d, admin, aSfax, bEcole, walid, vWalid, StatutDon.RECUPERE);
 
         d = don(ines, "Table et quatre chaises", CategorieDon.MEUBLES, "1 table, 4 chaises", 45,
-                "Boulevard du 14 janvier, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(2));
+                "Rue de Monastir, Sahloul, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(2));
         cheminComplet(d, admin, aSousse, bAines, mehdi, vMehdi, StatutDon.AFFECTE);
 
         d = don(sarra, "Pâtes, riz et huile", CategorieDon.ALIMENTAIRE, "3 cartons", 25,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(2));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(2));
         cheminComplet(d, admin, aTunis, bFoyer, null, null, StatutDon.VALIDE);
 
         // 120 kg : Youssef (camionnette 1000 kg) peut le prendre, pas Karim (moto 30 kg) -> regle de capacite
         d = don(sarra, "Sacs de semoule et de farine", CategorieDon.ALIMENTAIRE, "8 sacs de 15 kg", 120,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(1));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(1));
         cheminComplet(d, admin, aTunis, bFamilleH, null, null, StatutDon.VALIDE);
 
         d = don(ines, "Vêtements femme", CategorieDon.VETEMENTS, "2 sacs", 6,
-                "Boulevard du 14 janvier, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(1));
+                "Rue de Monastir, Sahloul, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(1));
         cheminComplet(d, admin, aSousse, null, null, null, StatutDon.VALIDE);
 
         d = don(amira, "Cuisinière à gaz", CategorieDon.ELECTROMENAGER, "1 cuisinière", 40,
-                "Route de Tunis km 3, Sfax", Gouvernorat.SFAX, maintenant.minusDays(1));
+                "Route de Gremda km 4, Sfax", Gouvernorat.SFAX, maintenant.minusDays(1));
         cheminComplet(d, admin, aSfax, bFamilleK, null, null, StatutDon.VALIDE);
 
         d = don(sarra, "Poussette bébé", CategorieDon.AUTRE, "1 poussette", 9,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusHours(20));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusHours(20));
         cheminComplet(d, admin, null, null, null, null, StatutDon.PROPOSE);
 
-        d = don(ines, "Livres pour enfants", CategorieDon.FOURNITURES_SCOLAIRES, "1 carton", 10,
-                "Boulevard du 14 janvier, Sousse", Gouvernorat.SOUSSE, maintenant.minusHours(5));
+        d = don(ines, "Carton de livres pour enfants", CategorieDon.FOURNITURES_SCOLAIRES, "1 carton", 10,
+                "Rue de Monastir, Sahloul, Sousse", Gouvernorat.SOUSSE, maintenant.minusHours(5));
         cheminComplet(d, admin, null, null, null, null, StatutDon.PROPOSE);
 
         d = don(amira, "Médicaments périmés", CategorieDon.MATERIEL_MEDICAL, "1 sac", 3,
-                "Route de Tunis km 3, Sfax", Gouvernorat.SFAX, maintenant.minusDays(9));
+                "Route de Gremda km 4, Sfax", Gouvernorat.SFAX, maintenant.minusDays(9));
         d.setMotifRefus("Les médicaments périmés ne peuvent pas être redistribués.");
         cheminComplet(d, admin, null, null, null, null, StatutDon.REFUSE);
 
         d = don(sarra, "Canapé trois places", CategorieDon.MEUBLES, "1 canapé", 80,
-                "Rue de Palestine, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(45));
+                "14 rue de Palestine, Lafayette, Tunis", Gouvernorat.TUNIS, maintenant.minusDays(45));
         d.setDateLimite(LocalDate.now().minusDays(5));
         cheminComplet(d, admin, aTunis, null, null, null, StatutDon.EXPIRE);
 
@@ -248,7 +251,7 @@ public final class DonneesDemo {
         Don d = new Don();
         d.setDonateur(donateur);
         d.setTitre(titre);
-        d.setDescription("Don déposé par " + donateur.getPrenom() + ". " + descriptionPour(cat));
+        d.setDescription(DESCRIPTIONS.getOrDefault(titre, "En bon état."));
         d.setCategorie(cat);
         d.setQuantite(quantite);
         d.setPoidsKg(poidsKg);
@@ -258,7 +261,7 @@ public final class DonneesDemo {
         d.setDateCreation(creation);
         d.setDateMaj(creation);
         d.setDateLimite(creation.toLocalDate().plusDays(30));
-        d.ajouterPhoto(new Photo(TypePhoto.DON, "don.png", "image/png", image(titre, cat, "Photo du don")));
+        d.ajouterPhoto(photo(TypePhoto.DON, titre, cat));
         return d;
     }
 
@@ -308,15 +311,13 @@ public final class DonneesDemo {
         m.setQrToken(tn.ghaith.service.TokenUtil.nouveau());
         m.setCodeCourt(tn.ghaith.service.TokenUtil.codeCourt());
         m.setQrExpiration(cible.isFinal() || cible == StatutDon.LITIGE ? t.plusHours(48) : LocalDateTime.now().plusHours(48));
-        d.ajouterPhoto(new Photo(TypePhoto.RECUPERATION, "recuperation.png", "image/png",
-                image(d.getTitre(), d.getCategorie(), "Récupération")));
+        d.ajouterPhoto(photo(TypePhoto.RECUPERATION, d.getTitre(), d.getCategorie()));
         trace(d, StatutDon.AFFECTE, StatutDon.RECUPERE, transporteur, transporteur.getNomComplet(), "Don récupéré chez le donateur", t);
         if (cible == StatutDon.RECUPERE) return;
 
         t = t.plusHours(2);
         m.setDateLivraison(t);
-        d.ajouterPhoto(new Photo(TypePhoto.LIVRAISON, "livraison.png", "image/png",
-                image(d.getTitre(), d.getCategorie(), "Livraison")));
+        d.ajouterPhoto(photo(TypePhoto.LIVRAISON, d.getTitre(), d.getCategorie()));
         trace(d, StatutDon.RECUPERE, StatutDon.LIVRE, transporteur, transporteur.getNomComplet(),
                 "Livré, en attente de la confirmation du bénéficiaire", t);
         if (cible == StatutDon.LIVRE) return;
@@ -353,20 +354,55 @@ public final class DonneesDemo {
         em().persist(new Notification(u, message, lien));
     }
 
-    private static String descriptionPour(CategorieDon c) {
-        switch (c) {
-            case ALIMENTAIRE: return "Produits non périssables, dates de consommation vérifiées.";
-            case VETEMENTS: return "Propres, triés par taille.";
-            case MEUBLES: return "Bon état, à démonter sur place si besoin.";
-            case ELECTROMENAGER: return "Fonctionne parfaitement, testé avant le don.";
-            case FOURNITURES_SCOLAIRES: return "Neufs ou très peu utilisés.";
-            case MATERIEL_MEDICAL: return "Nettoyé et désinfecté.";
-            case JOUETS: return "Complets, adaptés aux enfants de 3 à 10 ans.";
-            default: return "En bon état.";
+    /** Description saisie par le donateur. */
+    private static final Map<String, String> DESCRIPTIONS = Map.ofEntries(
+        Map.entry("Couffin alimentaire du mois", "Huile, sucre, pâtes, conserves de tomate et de thon. Les dates sont encore loin."),
+        Map.entry("Vêtements d'hiver enfants", "Manteaux, pulls et bonnets pour enfants de 4 à 10 ans. Lavés et pliés."),
+        Map.entry("Cartables et cahiers", "Cartables neufs achetés en lot avec des cahiers et des trousses, pour la rentrée."),
+        Map.entry("Fauteuil roulant", "Fauteuil pliable de mon grand-père, peu utilisé. Les freins marchent bien."),
+        Map.entry("Réfrigérateur en bon état", "Frigo 300 L, on l'a remplacé par un plus grand. Il marche très bien. Il faut deux personnes pour le porter."),
+        Map.entry("Lot de jouets", "Jeux de construction, peluches et puzzles. Rien ne manque, tout est propre."),
+        Map.entry("Couvertures et draps", "Couvertures épaisses et draps deux places, lavés."),
+        Map.entry("Armoire deux portes", "Armoire en bois de 1,80 m. Elle est démontée, les vis sont dans un sachet."),
+        Map.entry("Déambulateur", "Déambulateur avec roues à l'avant, réglable en hauteur."),
+        Map.entry("Machine à laver", "Machine 7 kg, elle a 4 ans. On déménage et on ne peut pas l'emmener. 2e étage sans ascenseur."),
+        Map.entry("Manuels scolaires", "Livres du primaire, de la 3e à la 6e année, programme actuel."),
+        Map.entry("Table et quatre chaises", "Table de cuisine en bois avec 4 chaises. Une chaise est un peu rayée."),
+        Map.entry("Pâtes, riz et huile", "Trois cartons : pâtes, riz et huile végétale 5 L."),
+        Map.entry("Sacs de semoule et de farine", "8 sacs de 15 kg, semoule fine et farine. À récupérer avant la fin de la semaine si possible."),
+        Map.entry("Vêtements femme", "Robes, pantalons et vestes, taille M et L, propres."),
+        Map.entry("Cuisinière à gaz", "Cuisinière 4 feux avec four, au gaz butane. La bouteille n'est pas fournie."),
+        Map.entry("Poussette bébé", "Poussette pliable avec la protection pluie."),
+        Map.entry("Carton de livres pour enfants", "Contes en arabe et en français, pour les 6-12 ans."),
+        Map.entry("Médicaments périmés", "Boîtes de médicaments retrouvées en rangeant l'armoire."),
+        Map.entry("Canapé trois places", "Canapé en tissu gris, l'assise est un peu usée mais il est solide.")
+    );
+
+    // ================================================================== Photos
+
+    /**
+     * Photo du don : fichier de resources/photos-demo s'il existe
+     * (nom = titre sans accents, ex. machine-a-laver.jpg ou machine-a-laver-livraison.jpg),
+     * sinon une image simple dessinee en Java 2D.
+     */
+    private static Photo photo(TypePhoto type, String titre, CategorieDon cat) {
+        String base = nomFichier(titre);
+        String suffixe = type == TypePhoto.DON ? "" : "-" + type.name().toLowerCase();
+        for (String nom : new String[] { base + suffixe + ".jpg", base + ".jpg" }) {
+            try (InputStream in = DonneesDemo.class.getResourceAsStream("/photos-demo/" + nom)) {
+                if (in != null) return new Photo(type, nom, "image/jpeg", in.readAllBytes());
+            } catch (IOException e) {
+                // on passe a l'image dessinee
+            }
         }
+        return new Photo(type, base + ".png", "image/png", image(titre, cat));
     }
 
-    // ================================================================== Images generees
+    static String nomFichier(String titre) {
+        String s = Normalizer.normalize(titre.toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return s.replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+    }
+
 
     private static final Color[] COULEURS = {
         new Color(0x9E, 0xD2, 0xD6), new Color(0xF5, 0xBF, 0xA1), new Color(0xB8, 0xD8, 0xBA),
@@ -374,8 +410,8 @@ public final class DonneesDemo {
         new Color(0xF4, 0xA6, 0xA6), new Color(0xCF, 0xD8, 0xDC)
     };
 
-    /** Petite image PNG (fond colore + titre) : les photos de demo sont dessinees en Java 2D. */
-    static byte[] image(String titre, CategorieDon cat, String etiquette) {
+    /** Image de remplacement (fond colore + titre) quand aucune photo n'est fournie. */
+    static byte[] image(String titre, CategorieDon cat) {
         int w = 640, h = 420;
         BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = img.createGraphics();
@@ -391,15 +427,13 @@ public final class DonneesDemo {
 
         g.setColor(new Color(0x2B, 0x3A, 0x42));
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 22));
-        g.drawString(cat.getLibelle().toUpperCase() + "  ·  " + etiquette, 36, 60);
+        g.drawString(cat.getLibelle().toUpperCase(), 36, 60);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 40));
         int y = 200;
         for (String ligne : couper(titre, 22)) {
             g.drawString(ligne, 36, y);
             y += 50;
         }
-        g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 18));
-        g.drawString("Ghaith · غيث  —  image de démonstration", 36, h - 30);
         g.dispose();
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
