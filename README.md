@@ -75,7 +75,13 @@ Tester l'API sans Postman (Node, rien à installer ; base fraîchement remise à
 node scripts\tester-postman.js http://localhost:8080/ghaith http://localhost:8081
 ```
 
-Remettre la base à zéro (puis redémarrer Tomcat) — **obligatoire une fois** après cette mise à jour, car de nouvelles colonnes obligatoires ont été ajoutées (poids, gouvernorat, capacité, suspendu) :
+Tests unitaires (validation des saisies, BCrypt, codes de livraison) :
+
+```powershell
+cd ghaith-web; mvn test
+```
+
+Remettre la base à zéro (puis redémarrer Tomcat) pour recharger les données de démonstration :
 
 ```powershell
 $env:PGPASSWORD='ghaith'; & 'E:\Program Files (x86)\PostgreSQL\bin\psql.exe' -U ghaith -h localhost -p 5433 -d ghaith -f database\reset.sql
