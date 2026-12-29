@@ -100,6 +100,8 @@ Tester l'API sans Postman (Node, rien à installer ; base fraîchement remise à
 node scripts\tester-postman.js http://localhost:8080/ghaith-v3 http://localhost:8081
 ```
 
+Avec Postman, donner à la variable `baseUrl` de la collection la valeur `http://localhost:8080/ghaith-v3`.
+
 Tests unitaires (validation des saisies, BCrypt, codes de livraison) :
 
 ```powershell
