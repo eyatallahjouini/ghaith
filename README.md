@@ -15,7 +15,7 @@ ghaith/
 ├── postman/           Collection Postman (API /api/dons + statistiques)
 ├── database/          reset.sql (remettre la base à zéro)
 ├── scripts/           Lancement sous Windows et test de l'API en ligne de commande
-└── docs/              Captures d'écran, logos, explications, crédits des photos
+└── docs/              Captures d'écran, logos, crédits des photos
 ```
 
 Captures de toutes les pages, sur ordinateur et sur mobile : [docs/captures-v3](docs/captures-v3).
