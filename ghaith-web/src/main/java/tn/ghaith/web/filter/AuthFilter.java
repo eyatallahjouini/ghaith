@@ -55,6 +55,9 @@ public class AuthFilter implements Filter {
             req.setAttribute("csrf", BaseServlet.jetonCsrf(req.getSession()));
         }
 
+        if (chemin.startsWith("/assets/")) { // le navigateur revérifie le fichier avant de réutiliser sa copie
+            resp.setHeader("Cache-Control", "no-cache");
+        }
         if (estPublic(chemin)) {
             chain.doFilter(req, resp);
             return;

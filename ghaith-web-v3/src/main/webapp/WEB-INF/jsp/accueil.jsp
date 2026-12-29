@@ -2,19 +2,13 @@
 <c:set var="layout" value="public" />
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
-<%-- ===== HERO : vidéo « pluie sur le lagon » en fond + scène animée ===== --%>
+<%-- ===== HERO : texte + quatre objets donnés ===== --%>
 <section class="hero">
-  <video class="hero-video" data-fond autoplay muted loop playsinline preload="auto" poster="${ctx}/assets/video/pluie-lagon-poster.jpg" aria-hidden="true">
-    <source src="${ctx}/assets/video/pluie-lagon.webm" type="video/webm">
-    <source src="${ctx}/assets/video/pluie-lagon.mp4" type="video/mp4">
-  </video>
-  <div class="hero-video-voile" aria-hidden="true"></div>
-
   <div class="conteneur hero-grille">
     <div>
       <span class="surtitre" data-reveal style="--i:0"><span class="puce"><svg class="ic bat toujours" style="width:14px;height:14px"><use href="#i-goutte"/></svg></span>
         <span lang="ar" class="arabe">غيث</span>&nbsp;· la pluie qui fait du bien</span>
-      <h1 data-mots>Vos dons en nature, livrés
+      <h1>Vos dons en nature, livrés
         <span class="souligne">près de chez vous<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 50 4, 120 4, 196 12"/></svg></span></h1>
       <p class="chapeau" data-reveal style="--i:3">Ghaith relie les donateurs, des citoyens bénévoles qui ont un véhicule et les bénéficiaires
         suivis par nos associations partenaires. Chaque livraison est prouvée par des photos, un QR code à usage unique
@@ -30,35 +24,13 @@
       </div>
     </div>
 
-    <div class="scene" data-reveal="zoom" style="--i:2" aria-hidden="true">
-      <svg class="route" viewBox="0 0 520 520">
-        <path class="chemin-fond" d="M120 90 C 360 60, 480 200, 380 270 S 120 330, 170 440"/>
-        <path class="chemin" d="M120 90 C 360 60, 480 200, 380 270 S 120 330, 170 440"/>
-        <circle class="onde-cercle" cx="260" cy="258" r="120"/>
-        <circle class="onde-cercle o2" cx="260" cy="258" r="120"/>
-        <circle class="onde-cercle o3" cx="260" cy="258" r="120"/>
-        <g transform="translate(206 178) scale(.46)"><g class="symbole">
-          <image href="${ctx}/assets/brand/ghaith-symbol.svg" width="234" height="314"/>
-        </g></g>
-        <%-- petit camion qui suit la route --%>
-        <g>
-          <circle r="20" fill="#fff" stroke="#9ED2D6" stroke-width="2"/>
-          <g transform="translate(-11 -11) scale(.92)" fill="none" stroke="#1E5A60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 9.5h4l3.5 3.5v3.5h-7.5"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>
-          </g>
-          <animateMotion dur="9s" repeatCount="indefinite" rotate="0" keyPoints="0;1" keyTimes="0;1" calcMode="linear"
-                         path="M120 90 C 360 60, 480 200, 380 270 S 120 330, 170 440"/>
-        </g>
-      </svg>
-      <div class="scene-carte c1"><span class="pastille-ic"><svg class="ic"><use href="#i-don"/></svg></span>
-        <span><strong>Réfrigérateur</strong><span class="badge s-VALIDE">Validé</span></span></div>
-      <div class="scene-carte c2"><span class="pastille-ic"><svg class="ic"><use href="#i-camion"/></svg></span>
-        <span><strong>Youssef est en route</strong><span class="muted small">Tunis → Ariana</span></span></div>
-      <div class="scene-carte c3"><span class="pastille-ic"><svg class="ic"><use href="#i-ok"/></svg></span>
-        <span><strong>Reçu par la famille</strong><span class="badge s-CONFIRME">Confirmé</span></span></div>
+    <div class="mosaique" data-reveal="zoom" style="--i:2">
+      <img src="${ctx}/assets/img/produits/machine-a-laver.webp" alt="Machine à laver blanche" width="720" height="540">
+      <img src="${ctx}/assets/img/produits/canape-trois-places.webp" alt="Canapé gris clair" width="720" height="540">
+      <img src="${ctx}/assets/img/produits/vetements-d-hiver-enfants.webp" alt="Manteaux d'enfants sur des cintres" width="720" height="540">
+      <img src="${ctx}/assets/img/produits/carton-de-livres-pour-enfants.webp" alt="Livres pour enfants" width="720" height="540">
     </div>
   </div>
-  <a class="defiler-indice" href="#chiffres" aria-label="Découvrir la suite"><span></span>Découvrir</a>
 </section>
 
 <%-- ===== CHIFFRES ===== --%>
@@ -73,8 +45,52 @@
   </div>
 </div>
 
-<%-- ===== PARCOURS : la ligne se dessine pendant le défilement ===== --%>
-<section class="section" id="parcours">
+<%-- ===== OBJETS : une photo par catégorie de don ===== --%>
+<section class="section" id="objets">
+  <div class="conteneur">
+    <div class="section-titre" data-reveal>
+      <h2>Ce que vous pouvez donner</h2>
+      <p class="muted">Un objet en bon état, une photo, et un bénévole passe le chercher.</p>
+    </div>
+    <div class="objets">
+      <article class="objet" data-reveal style="--i:0">
+        <img src="${ctx}/assets/img/produits/refrigerateur-en-bon-etat.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Électroménager</h3><p>Réfrigérateur, machine à laver, cuisinière</p>
+      </article>
+      <article class="objet" data-reveal style="--i:1">
+        <img src="${ctx}/assets/img/produits/table-et-quatre-chaises.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Meubles</h3><p>Table, armoire, canapé</p>
+      </article>
+      <article class="objet" data-reveal style="--i:2">
+        <img src="${ctx}/assets/img/produits/vetements-femme.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Vêtements</h3><p>Adultes et enfants, propres et triés</p>
+      </article>
+      <article class="objet" data-reveal style="--i:3">
+        <img src="${ctx}/assets/img/produits/couffin-alimentaire-du-mois.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Alimentaire</h3><p>Conserves, pâtes, semoule, huile</p>
+      </article>
+      <article class="objet" data-reveal style="--i:0">
+        <img src="${ctx}/assets/img/produits/cartables-et-cahiers.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Fournitures scolaires</h3><p>Cartables, cahiers, manuels</p>
+      </article>
+      <article class="objet" data-reveal style="--i:1">
+        <img src="${ctx}/assets/img/produits/fauteuil-roulant.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Matériel médical</h3><p>Fauteuil roulant, déambulateur</p>
+      </article>
+      <article class="objet" data-reveal style="--i:2">
+        <img src="${ctx}/assets/img/produits/lot-de-jouets.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Jouets</h3><p>Peluches, puzzles, jeux complets</p>
+      </article>
+      <article class="objet" data-reveal style="--i:3">
+        <img src="${ctx}/assets/img/produits/couvertures-et-draps.webp" alt="" width="720" height="540" loading="lazy">
+        <h3>Autre</h3><p>Couvertures, draps, poussette</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<%-- ===== PARCOURS ===== --%>
+<section class="section" id="parcours" style="padding-top:0">
   <div class="conteneur">
     <div class="section-titre" data-reveal>
       <span class="etiquette">Comment ça marche</span>
@@ -82,9 +98,6 @@
       <p class="muted">Chaque étape est enregistrée, du dépôt jusqu'à la réception.</p>
     </div>
     <div class="parcours">
-      <svg class="parcours-ligne" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 2 H1000"/><path class="progres" d="M0 2 H1000"/>
-      </svg>
       <article class="etape-carte anime" data-reveal style="--i:0">
         <span class="num">01</span><div class="bulle"><svg class="ic ic-lg saut"><use href="#i-photo"/></svg></div>
         <h3>Le donateur déclare</h3><p>Photo, adresse de récupération et numéro de téléphone.</p>
@@ -113,11 +126,14 @@
       <h2>Comment on vérifie chaque livraison</h2>
     </div>
     <div class="preuves-grille">
-      <div class="preuve anime" data-reveal style="--i:0"><svg class="ic ic-xl saut"><use href="#i-photo"/></svg>
+      <div class="preuve anime" data-reveal style="--i:0">
+        <svg class="ic ic-xl saut"><use href="#i-photo"/></svg>
         <h3>Des photos datées</h3><p class="muted">Au dépôt, à la récupération et à la livraison. Chacun voit le même don à chaque étape.</p></div>
-      <div class="preuve anime" data-reveal style="--i:1"><svg class="ic ic-xl trace"><use href="#i-qr"/></svg>
+      <div class="preuve anime" data-reveal style="--i:1">
+        <svg class="ic ic-xl trace"><use href="#i-qr"/></svg>
         <h3>Un QR code unique</h3><p class="muted">Généré pour chaque mission, valable une seule fois et pour une durée limitée.</p></div>
-      <div class="preuve anime" data-reveal style="--i:2"><svg class="ic ic-xl bat"><use href="#i-beneficiaire"/></svg>
+      <div class="preuve anime" data-reveal style="--i:2">
+        <svg class="ic ic-xl bat"><use href="#i-beneficiaire"/></svg>
         <h3>La parole du bénéficiaire</h3><p class="muted">Il confirme la réception ou signale un problème, sans créer de compte, avec son lien secret.</p></div>
     </div>
   </div>
@@ -127,7 +143,6 @@
 <section class="section" style="padding-top:0">
   <div class="conteneur">
     <div class="appel" data-reveal="zoom">
-      <div class="gouttes" aria-hidden="true"></div>
       <span class="etiquette">Rejoindre Ghaith</span>
       <h2>Vous avez quelque chose à donner&nbsp;?</h2>
       <p class="muted" style="max-width:52ch;margin-inline:auto">Un seul compte pour donner et, si vous avez un véhicule, transporter des dons près de chez vous.</p>

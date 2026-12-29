@@ -360,22 +360,22 @@ public final class DonneesDemo {
         Map.entry("Vêtements d'hiver enfants", "Manteaux, pulls et bonnets pour enfants de 4 à 10 ans. Lavés et pliés."),
         Map.entry("Cartables et cahiers", "Cartables neufs achetés en lot avec des cahiers et des trousses, pour la rentrée."),
         Map.entry("Fauteuil roulant", "Fauteuil pliable de mon grand-père, peu utilisé. Les freins marchent bien."),
-        Map.entry("Réfrigérateur en bon état", "Frigo 300 L, on l'a remplacé par un plus grand. Il marche très bien. Il faut deux personnes pour le porter."),
+        Map.entry("Réfrigérateur en bon état", "Grand frigo deux portes gris, on déménage dans plus petit. Il marche très bien. Il faut deux personnes pour le porter."),
         Map.entry("Lot de jouets", "Jeux de construction, peluches et puzzles. Rien ne manque, tout est propre."),
         Map.entry("Couvertures et draps", "Couvertures épaisses et draps deux places, lavés."),
-        Map.entry("Armoire deux portes", "Armoire en bois de 1,80 m. Elle est démontée, les vis sont dans un sachet."),
-        Map.entry("Déambulateur", "Déambulateur avec roues à l'avant, réglable en hauteur."),
+        Map.entry("Armoire deux portes", "Armoire en bois avec deux portes et un tiroir. Je la démonte avant le transport, les vis seront dans un sachet."),
+        Map.entry("Déambulateur", "Déambulateur à quatre roues, réglable en hauteur."),
         Map.entry("Machine à laver", "Machine 7 kg, elle a 4 ans. On déménage et on ne peut pas l'emmener. 2e étage sans ascenseur."),
         Map.entry("Manuels scolaires", "Livres du primaire, de la 3e à la 6e année, programme actuel."),
-        Map.entry("Table et quatre chaises", "Table de cuisine en bois avec 4 chaises. Une chaise est un peu rayée."),
+        Map.entry("Table et quatre chaises", "Table ronde en bois avec 4 chaises blanches. Une chaise est un peu rayée."),
         Map.entry("Pâtes, riz et huile", "Trois cartons : pâtes, riz et huile végétale 5 L."),
         Map.entry("Sacs de semoule et de farine", "8 sacs de 15 kg, semoule fine et farine. À récupérer avant la fin de la semaine si possible."),
         Map.entry("Vêtements femme", "Robes, pantalons et vestes, taille M et L, propres."),
         Map.entry("Cuisinière à gaz", "Cuisinière 4 feux avec four, au gaz butane. La bouteille n'est pas fournie."),
         Map.entry("Poussette bébé", "Poussette pliable avec la protection pluie."),
-        Map.entry("Carton de livres pour enfants", "Contes en arabe et en français, pour les 6-12 ans."),
+        Map.entry("Carton de livres pour enfants", "Albums et petits romans illustrés, pour les 6-12 ans."),
         Map.entry("Médicaments périmés", "Boîtes de médicaments retrouvées en rangeant l'armoire."),
-        Map.entry("Canapé trois places", "Canapé en tissu gris, l'assise est un peu usée mais il est solide.")
+        Map.entry("Canapé trois places", "Canapé en tissu gris clair, l'assise est un peu usée mais il est solide.")
     );
 
     // ================================================================== Photos

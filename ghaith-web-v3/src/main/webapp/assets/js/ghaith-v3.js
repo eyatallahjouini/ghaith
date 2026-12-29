@@ -106,62 +106,6 @@
     elements.forEach(function (el) { obs.observe(el); });
   }
 
-  /* ---------- 4. Titre du hero : les mots apparaissent un par un ---------- */
-  function initMots() {
-    tous('[data-mots]').forEach(function (titre) {
-      if (calme) return;
-      var i = 0;
-      (function decouper(noeud) {
-        Array.prototype.slice.call(noeud.childNodes).forEach(function (n) {
-          if (n.nodeType === 3) {
-            var frag = document.createDocumentFragment();
-            n.textContent.split(/(\s+)/).forEach(function (m) {
-              if (!m) return;
-              if (/^\s+$/.test(m)) { frag.appendChild(document.createTextNode(m)); return; }
-              var s = document.createElement('span');
-              s.className = 'mot'; s.style.setProperty('--i', i++); s.textContent = m;
-              frag.appendChild(s);
-            });
-            n.parentNode.replaceChild(frag, n);
-          } else if (n.nodeType === 1 && n.tagName !== 'svg') {
-            if (n.classList.contains('souligne')) { n.classList.add('mot'); n.style.setProperty('--i', i++); }
-            else decouper(n);
-          }
-        });
-      })(titre);
-    });
-  }
-
-  /* ---------- 5. Ligne du parcours qui se dessine avec le défilement ---------- */
-  function initParcours() {
-    var ligne = document.querySelector('.parcours-ligne .progres');
-    if (!ligne) return;
-    var section = ligne.closest('section');
-    var longueur = ligne.getTotalLength();
-    ligne.style.strokeDasharray = longueur;
-    ligne.style.strokeDashoffset = calme ? 0 : longueur;
-    if (calme) return;
-    function maj() {
-      var r = section.getBoundingClientRect(), h = window.innerHeight;
-      var p = Math.min(1, Math.max(0, (h * 0.85 - r.top) / (r.height * 0.7)));
-      ligne.style.strokeDashoffset = longueur * (1 - p);
-    }
-    maj();
-    window.addEventListener('scroll', maj, { passive: true });
-  }
-
-  /* ---------- 6. Vidéos de fond : pause si mouvement réduit ou hors écran ---------- */
-  function initVideos() {
-    tous('video[data-fond]').forEach(function (v) {
-      if (calme) { v.pause(); v.removeAttribute('autoplay'); return; }
-      v.muted = true;
-      var p = v.play(); if (p && p.catch) p.catch(function () { /* lecture auto refusée : l'affiche reste */ });
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (e) { e[0].isIntersecting ? v.play().catch(function () {}) : v.pause(); }).observe(v);
-      }
-    });
-  }
-
   /* ---------- 7. Micro-interactions ---------- */
   function initOndes() {
     if (calme) return;
@@ -302,25 +246,11 @@
       c.appendChild(p);
     }
   }
-  // Gouttes qui tombent dans le bloc d'appel à l'action
-  function initGouttes() {
-    var g = document.querySelector('.appel .gouttes');
-    if (!g || calme) return;
-    for (var i = 0; i < 14; i++) {
-      var s = document.createElement('span');
-      s.style.left = (Math.random() * 100) + '%';
-      s.style.animationDuration = (3 + Math.random() * 3) + 's';
-      s.style.animationDelay = (-Math.random() * 5) + 's';
-      s.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
-      g.appendChild(s);
-    }
-  }
-
   /* ---------- Démarrage ---------- */
   function demarrer() {
-    initSidebar(); initDefilement(); initMots(); initRevelation(); initParcours(); initVideos();
+    initSidebar(); initDefilement(); initRevelation();
     initOndes(); initInclinaison(); initLumiere(); initTableaux(); initToasts(); initDepot(); initMotDePasse(); initCopier(); initDemo();
-    initConfettis(); initGouttes();
+    initConfettis();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();

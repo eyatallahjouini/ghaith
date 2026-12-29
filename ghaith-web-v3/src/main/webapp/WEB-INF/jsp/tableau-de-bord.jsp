@@ -4,7 +4,6 @@
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
 <section class="bienvenue">
-  <svg class="anneaux" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="60"/><circle cx="110" cy="110" r="60"/><circle cx="110" cy="110" r="60"/></svg>
   <div>
     <h1>Bonjour <c:out value="${moi.prenom}" /> <span class="main-salut" aria-hidden="true">👋</span></h1>
     <p>Merci d'être là. Voici où en sont vos dons et vos missions aujourd'hui.</p>

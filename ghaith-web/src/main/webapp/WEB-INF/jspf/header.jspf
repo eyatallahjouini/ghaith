@@ -14,8 +14,8 @@
   <meta name="theme-color" content="#2F7F87">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Alexandria:wght@500&display=swap">
-  <link rel="stylesheet" href="${ctx}/assets/css/ghaith-brand.css">
-  <link rel="stylesheet" href="${ctx}/assets/css/ghaith-app.css">
+  <link rel="stylesheet" href="${ctx}/assets/css/ghaith-brand.css?v=${version}">
+  <link rel="stylesheet" href="${ctx}/assets/css/ghaith-app.css?v=${version}">
 </head>
 <body>
 <header class="g-header">

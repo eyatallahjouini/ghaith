@@ -17,6 +17,7 @@
   <div class="conteneur">
     <img src="${ctx}/assets/brand/ghaith-logo-horizontal-serre.svg" alt="Ghaith غيث" width="69" height="36">
     <span>Plateforme de dons en nature et de transport solidaire</span>
+    <span class="small">Photos&nbsp;: Unsplash</span>
     <span lang="ar" dir="rtl" class="arabe">كل قطرة تصنع الفرق</span>
   </div>
 </footer>

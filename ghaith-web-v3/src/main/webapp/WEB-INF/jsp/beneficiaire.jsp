@@ -5,7 +5,6 @@
 
 <div class="conteneur" style="padding-top:110px;padding-bottom:64px;max-width:900px">
   <section class="bienvenue" data-reveal>
-    <svg class="anneaux" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="60"/><circle cx="110" cy="110" r="60"/><circle cx="110" cy="110" r="60"/></svg>
     <div>
       <span class="surtitre"><span class="puce"><svg class="ic" style="width:14px;height:14px"><use href="#i-cle"/></svg></span>Lien personnel, ne le partagez pas</span>
       <h1 style="margin-top:16px">Bonjour <c:out value="${beneficiaire.nom}" /></h1>

@@ -4,7 +4,6 @@
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
 <section class="bienvenue">
-  <svg class="anneaux" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="60"/><circle cx="110" cy="110" r="60"/><circle cx="110" cy="110" r="60"/></svg>
   <div>
     <h1>Tableau de bord</h1>
     <p><c:choose><c:when test="${empty aValider}">Rien à valider pour l'instant. Tout circule&nbsp;!</c:when>

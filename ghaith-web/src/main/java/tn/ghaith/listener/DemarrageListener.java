@@ -30,6 +30,9 @@ public class DemarrageListener implements ServletContextListener {
         System.setProperty("java.awt.headless", "true");
         // Liste des 24 gouvernorats, disponible dans toutes les JSP : ${gouvernorats}
         sce.getServletContext().setAttribute("gouvernorats", Gouvernorat.values());
+        // Version des fichiers CSS et JS : change a chaque demarrage, ainsi le navigateur
+        // ne garde pas une ancienne feuille de style apres une mise a jour du site
+        sce.getServletContext().setAttribute("version", System.currentTimeMillis() / 1000);
         JpaUtil.init();
         JpaUtil.horsRequete(() -> {
             try {

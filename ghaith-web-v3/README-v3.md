@@ -18,10 +18,10 @@ Captures bureau et mobile de toutes les pages : `docs/captures-v3/`.
 
 ## Le principe du verre
 
-1. **Un fond qui vit** : derrière tout, une « aurore » fixe aux couleurs de la marque (lagon `#9ED2D6`,
-   pêche `#F5BFA1`, bleu des statuts) qui dérive lentement, plus quelques disques nets. Sans fond coloré,
-   le verre ne se voit pas : c'est ce fond que le flou transforme en matière.
-2. **Des surfaces translucides floutées** (`backdrop-filter: blur() saturate()`), à 3 niveaux :
+1. **Un fond aux couleurs de Ghaith** : derrière tout, une « aurore » fixe aux couleurs de la marque (lagon `#9ED2D6`,
+   pêche `#F5BFA1`, bleu des statuts). C'est ce fond
+   que l'on devine à travers les cartes.
+2. **Des surfaces translucides** (dégradés de blanc, sans `backdrop-filter`, trop lourd pour les petits PC), à 3 niveaux :
    | Niveau | Jeton | Utilisé pour |
    |---|---|---|
    | léger | `--verre-leger` | pied de page, encadrés secondaires |
@@ -31,12 +31,17 @@ Captures bureau et mobile de toutes les pages : `docs/captures-v3/`.
    teintée lagon (`--sh-verre`). Les boutons sont des « gemmes » : couleur de la marque + reflet en haut.
 4. **La lumière** : sur les cartes cliquables, un reflet suit la souris (`initLumiere()` dans `ghaith-v3.js`).
 5. **La mise en page flotte** : barre latérale et barre du haut détachées des bords (12 px), coins arrondis.
-   Sur la connexion et l'inscription, la vidéo « pluie sur le lagon » passe sous tout l'écran et le formulaire
-   est une plaque de verre posée dessus.
+   Sur la connexion et l'inscription, quatre photos d'objets donnés accompagnent le formulaire,
+   qui est une plaque de verre.
 
 Tout le reste est repris de la v2 : mêmes classes, mêmes JSP, mêmes animations (barre latérale à droite,
 icônes animées, toasts, confettis, QR code…). La v3 est une **nouvelle couche** dans `ghaith-v3.css`
 (section 11 « Couche VERRE » et section 12 « Repli accessible »), plus quelques jetons modifiés en section 1.
+
+## Photographies
+
+Le site utilise de vraies photos (Unsplash, licence gratuite), enregistrées dans `assets/img/produits/`.
+Elles sont toutes en 720 x 540 et s'affichent au format 4/3. Auteurs et liens : `docs/CREDITS-PHOTOS.md`.
 
 ## Accessibilité (le point faible habituel du glassmorphism)
 
@@ -48,8 +53,8 @@ icônes animées, toasts, confettis, QR code…). La v3 est une **nouvelle couch
 - **Repli opaque** automatique si : le navigateur ne gère pas `backdrop-filter`, l'utilisateur a demandé
   « réduire la transparence » (`prefers-reduced-transparency`), « plus de contraste » (`prefers-contrast: more`)
   ou le mode contraste élevé de Windows (`forced-colors`).
-- `prefers-reduced-motion` : l'aurore ne bouge plus, toutes les animations de la v2 sont coupées.
-- Flou plus léger sur mobile (fluidité). Les tableaux défilent dans leur carte au lieu d'élargir la page.
+- `prefers-reduced-motion` : toutes les animations de la v2 sont coupées.
+- Les tableaux défilent dans leur carte au lieu d'élargir la page.
 - Vérification **axe-core (WCAG 2.1 A/AA) : 0 violation** sur 21 pages (public, utilisateur, transporteur, admin, bénéficiaire).
 
 ## Fichiers
