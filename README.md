@@ -4,49 +4,74 @@ Projet Java EE : une application web (Servlets, JSP/JSTL, JPA, services REST JAX
 
 Un **donateur** déclare un don (photo, poids en kg, gouvernorat, adresse, téléphone). L'**administrateur** le valide et choisit l'association partenaire et le bénéficiaire. Un **bénévole** du **même gouvernorat**, dont le véhicule peut porter le poids du don, accepte la mission, photographie la récupération puis la livraison. Le **bénéficiaire** (sans compte, avec un lien secret) confirme la réception en scannant le QR code à usage unique du bénévole, ou en saisissant le **code à 6 chiffres** affiché à côté. S'il signale « Non reçu », le bénévole est **suspendu** jusqu'à la décision de l'administrateur.
 
-## Contenu du dossier
+## Contenu du dépôt
 
 ```
-E:\Ghaith
-├── ghaith-web/        Application A : Servlets + JSP + JPA + JAX-RS (Tomcat 10.1, port 8080)
-├── ghaith-web-v2/     Nouvelle interface (mêmes classes Java que ghaith-web, autres JSP) : /ghaith-v2
-├── ghaith-stats/      Service B : Spring Boot, statistiques en lecture seule (port 8081)
+ghaith/
+├── ghaith-web/        Application web : tout le code Java (entités, DAO, services, servlets, API REST) et la première interface
+├── ghaith-web-v2/     Deuxième interface (JSP, CSS, JS), même code Java que ghaith-web
+├── ghaith-web-v3/     Interface actuelle, même code Java que ghaith-web : c'est la version à lancer
+├── ghaith-stats/      Service indépendant : Spring Boot, statistiques en lecture seule (port 8081)
 ├── postman/           Collection Postman (API /api/dons + statistiques)
 ├── database/          reset.sql (remettre la base à zéro)
-├── scripts/           demarrer-web.ps1, demarrer-web-v2.ps1, demarrer-stats.ps1, tester-postman.js
-└── docs/logo-kit/     Logos, favicons et couleurs Ghaith
+├── scripts/           Lancement sous Windows et test de l'API en ligne de commande
+└── docs/              Captures d'écran, logos, explications, crédits des photos
 ```
 
-## Prérequis (déjà installés sur le PC)
+Captures de toutes les pages, sur ordinateur et sur mobile : [docs/captures-v3](docs/captures-v3).
 
-| Outil | Version | Emplacement |
-|---|---|---|
-| JDK | 17 (Temurin) | `C:\Program Files\Eclipse Adoptium\jdk-17...` |
-| Maven | 3.10 | `E:\outils jee\apache-maven-3.10.0-bin\...` |
-| Tomcat | 10.1.61 (jakarta.*) | `E:\outils jee\apache-tomcat-10.1.61` |
-| PostgreSQL | 16 | binaires d'Odoo, base Ghaith dédiée sur le port 5433 |
+![Page d'accueil](docs/captures-v3/bureau-01-accueil.jpg)
 
-## 1. La base de données
+## Prérequis
 
-Ghaith a sa propre base PostgreSQL 16 (port **5433**, utilisateur `ghaith` / mot de passe `ghaith`), séparée de celle d'Odoo. Ses fichiers sont dans `database\pgdata`. Les scripts de lancement la démarrent automatiquement. Les tables sont créées par Hibernate au premier démarrage, puis les données de démonstration sont chargées.
+| Outil | Version |
+|---|---|
+| JDK | 17 |
+| Maven | 3.9 ou plus |
+| Tomcat | 10.1 (paquets `jakarta.*`) |
+| PostgreSQL | 16 |
 
-## 2. Lancer l'application web
+## Installation sur n'importe quel PC
 
-```powershell
-.\scripts\demarrer-web.ps1
+### 1. La base de données
+
+Créer un utilisateur et une base vides. Les tables sont créées par Hibernate au premier démarrage, puis les données de démonstration sont chargées.
+
+```sql
+CREATE USER ghaith WITH PASSWORD 'ghaith';
+CREATE DATABASE ghaith OWNER ghaith;
 ```
 
-Puis ouvrir http://localhost:8080/ghaith
+Par défaut, l'application cherche la base sur `localhost:5433`. Pour une autre adresse (PostgreSQL écoute d'habitude sur 5432), définir ces variables d'environnement avant de lancer Tomcat et le service de statistiques :
 
-## 3. Lancer le service de statistiques
+| Variable | Exemple |
+|---|---|
+| `GHAITH_DB_URL` | `jdbc:postgresql://localhost:5432/ghaith` |
+| `GHAITH_DB_USER` | `ghaith` |
+| `GHAITH_DB_PASSWORD` | `ghaith` |
+| `GHAITH_STATS_URL` | `http://localhost:8081` |
 
-Dans un second terminal :
+### 2. L'application web
 
-```powershell
-.\scripts\demarrer-stats.ps1
+```
+cd ghaith-web-v3
+mvn clean package
 ```
 
-Puis http://localhost:8081 (page d'index) ou, connecté en admin, le menu **Statistiques** de l'application web.
+Copier `target/ghaith-v3.war` dans le dossier `webapps` de Tomcat, démarrer Tomcat, puis ouvrir http://localhost:8080/ghaith-v3
+
+### 3. Le service de statistiques
+
+```
+cd ghaith-stats
+mvn spring-boot:run
+```
+
+Puis http://localhost:8081, ou le menu **Statistiques** de l'application web, connecté en administrateur.
+
+### Scripts du PC de développement
+
+`scripts/demarrer-web-v3.ps1` et `scripts/demarrer-stats.ps1` font tout cela d'un coup, avec les chemins du PC de développement (Tomcat et PostgreSQL sous `E:\`, base dédiée dans `database/pgdata`). Sur un autre PC, adapter les chemins ou suivre les étapes ci-dessus.
 
 ## Comptes de démonstration
 
@@ -66,13 +91,13 @@ Mots de passe de test, uniquement pour la démo.
 Les mots de passe sont stockés hachés avec BCrypt (`$2a$12$...`).
 
 Liens secrets de bénéficiaires :
-- Famille Hamdi (reçoit la « Machine à laver », livrée, à confirmer) : http://localhost:8080/ghaith/beneficiaire?t=demo-famille-hamdi-7Qm2xL9pR4vT8sK1
-- Foyer d'El Omrane : http://localhost:8080/ghaith/beneficiaire?t=demo-foyer-el-omrane-3Hc6nW1yZ5bJ2dF0
+- Famille Hamdi (reçoit la « Machine à laver », livrée, à confirmer) : http://localhost:8080/ghaith-v3/beneficiaire?t=demo-famille-hamdi-7Qm2xL9pR4vT8sK1
+- Foyer d'El Omrane : http://localhost:8080/ghaith-v3/beneficiaire?t=demo-foyer-el-omrane-3Hc6nW1yZ5bJ2dF0
 
 Tester l'API sans Postman (Node, rien à installer ; base fraîchement remise à zéro) :
 
 ```powershell
-node scripts\tester-postman.js http://localhost:8080/ghaith http://localhost:8081
+node scripts\tester-postman.js http://localhost:8080/ghaith-v3 http://localhost:8081
 ```
 
 Tests unitaires (validation des saisies, BCrypt, codes de livraison) :
@@ -81,10 +106,10 @@ Tests unitaires (validation des saisies, BCrypt, codes de livraison) :
 cd ghaith-web; mvn test
 ```
 
-Remettre la base à zéro (puis redémarrer Tomcat) pour recharger les données de démonstration :
+Remettre la base à zéro, puis redémarrer Tomcat pour recharger les données de démonstration (adapter le port) :
 
-```powershell
-$env:PGPASSWORD='ghaith'; & 'E:\Program Files (x86)\PostgreSQL\bin\psql.exe' -U ghaith -h localhost -p 5433 -d ghaith -f database\reset.sql
+```
+psql -U ghaith -h localhost -p 5433 -d ghaith -f database/reset.sql
 ```
 
 ## Où trouver chaque exigence du cahier des charges

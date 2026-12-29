@@ -8,3 +8,9 @@ out/
 Thumbs.db
 database/pgdata/
 database/postgres.log
+
+# Fichiers propres a chaque IDE
+.classpath
+.project
+.settings/
+.vscode/
