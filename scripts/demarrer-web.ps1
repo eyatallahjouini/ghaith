@@ -15,6 +15,8 @@ Write-Host "2/3 Deploiement dans $tomcat\webapps ..." -ForegroundColor Cyan
 & "$tomcat\bin\shutdown.bat" 2>$null | Out-Null
 Start-Sleep -Seconds 3
 Remove-Item "$tomcat\webapps\ghaith" -Recurse -Force -ErrorAction SilentlyContinue
+# Pages JSP deja compilees par Tomcat : a effacer, sinon l'ancienne version reste affichee
+Remove-Item "$tomcat\work\Catalina\localhost\ghaith" -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item "$racine\ghaith-web\target\ghaith.war" "$tomcat\webapps\ghaith.war" -Force
 
 Write-Host "3/3 Demarrage de Tomcat..." -ForegroundColor Cyan
