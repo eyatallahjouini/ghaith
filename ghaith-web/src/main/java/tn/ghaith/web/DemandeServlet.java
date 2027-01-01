@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import tn.ghaith.dao.DemandeDao;
 import tn.ghaith.dao.DonDao;
 import tn.ghaith.model.Don;
+import tn.ghaith.model.Gouvernorat;
 import tn.ghaith.model.StatutDon;
 import tn.ghaith.model.Utilisateur;
 import tn.ghaith.service.DemandeService;
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * Espace de la personne qui veut recevoir un don (avec un compte) :
- *  GET  /demandes             dons que l'on peut demander, mes demandes, mes dons a recevoir
+ *  GET  /demandes             dons disponibles en Tunisie (filtre ?gouvernorat=), mes demandes, mes dons a recevoir
  *  GET  /demandes/qr?id=      QR code de livraison d'un don qui m'est destine
  *  POST /demandes/nouvelle    demander un don
  *  POST /demandes/probleme    signaler un probleme sur un don livre
@@ -48,7 +49,7 @@ public class DemandeServlet extends BaseServlet {
         req.setAttribute("aRecevoir", mesDons.stream().filter(d -> !d.getStatut().isFinal()).collect(Collectors.toList()));
         req.setAttribute("recus", mesDons.stream().filter(d -> d.getStatut() == StatutDon.CONFIRME).collect(Collectors.toList()));
         req.setAttribute("demandes", demandeDao.parDemandeur(moi.getId()));
-        req.setAttribute("disponibles", donDao.aDemander(moi.getId(), moi.getGouvernorat()));
+        req.setAttribute("disponibles", donDao.aDemander(moi, Gouvernorat.depuisTexte(req.getParameter("gouvernorat"))));
         vue(req, resp, "demandes");
     }
 

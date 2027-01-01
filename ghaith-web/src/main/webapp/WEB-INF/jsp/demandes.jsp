@@ -4,7 +4,7 @@
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
 <div class="entete-page">
-  <div><h1>Recevoir un don</h1><p class="muted" style="margin:0">Demandez un don du gouvernorat de <strong>${moi.gouvernorat.libelle}</strong>.
+  <div><h1>Recevoir un don</h1><p class="muted" style="margin:0">Les dons de toute la Tunisie. Vous pouvez demander ceux de votre gouvernorat&nbsp;: <strong>${moi.gouvernorat.libelle}</strong>.
     L'administrateur étudie chaque demande avec l'association.</p></div>
 </div>
 
@@ -35,10 +35,20 @@
   </section>
 </c:if>
 
-<h2 style="margin:24px 0 16px">Dons disponibles <span class="pastille">${fn:length(disponibles)}</span></h2>
+<h2 id="disponibles" style="margin:24px 0 16px">Dons disponibles <span class="pastille">${fn:length(disponibles)}</span></h2>
+<form class="carte filtres" method="get" action="${ctx}/demandes#disponibles">
+  <div class="champ">
+    <label for="gouvernorat">Gouvernorat</label>
+    <select id="gouvernorat" name="gouvernorat">
+      <option value="">Toute la Tunisie</option>
+      <c:forEach var="gv" items="${gouvernorats}"><option value="${gv}" ${param.gouvernorat == gv.name() ? 'selected' : ''}>${gv.libelle}</option></c:forEach>
+    </select>
+  </div>
+  <button class="btn" type="submit">Filtrer</button>
+</form>
 <c:choose>
   <c:when test="${empty disponibles}">
-    <div class="carte vide"><p>Aucun don à demander pour le moment dans le gouvernorat de ${moi.gouvernorat.libelle}.</p></div>
+    <div class="carte vide"><p>Aucun don disponible pour le moment${empty param.gouvernorat ? '' : ' dans ce gouvernorat'}.</p></div>
   </c:when>
   <c:otherwise>
     <div class="grille">
@@ -48,7 +58,10 @@
           <div class="corps">
             <span class="titre"><c:out value="${d.titre}" /></span>
             <span class="small muted">${d.categorie.libelle}<c:if test="${not empty d.quantite}"> · <c:out value="${d.quantite}" /></c:if></span>
+            <span class="small"><strong>${d.gouvernorat.libelle}</strong></span>
             <c:if test="${not empty d.description}"><span class="small"><c:out value="${d.description}" /></span></c:if>
+            <c:choose>
+            <c:when test="${d.gouvernorat == moi.gouvernorat}">
             <details>
               <summary>Demander ce don</summary>
               <form method="post" action="${ctx}/demandes/nouvelle" style="margin-top:12px">
@@ -62,6 +75,9 @@
                 <button class="btn btn-bloc" type="submit">Envoyer ma demande</button>
               </form>
             </details>
+            </c:when>
+            <c:otherwise><span class="small muted">Réservé aux habitants de ce gouvernorat.</span></c:otherwise>
+            </c:choose>
           </div>
         </article>
       </c:forEach>

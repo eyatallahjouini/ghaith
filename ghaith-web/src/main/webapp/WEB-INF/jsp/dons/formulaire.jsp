@@ -56,7 +56,7 @@
           <option value="${gv}" ${don.gouvernorat == gv ? 'selected' : ''}>${gv.libelle}</option>
         </c:forEach>
       </select>
-      <span class="aide">Seuls les bénévoles de ce gouvernorat verront le don.</span>
+      <span class="aide">Seuls les bénévoles de ce gouvernorat pourront le transporter.</span>
     </div>
     <div class="champ">
       <label for="telephoneContact" class="obligatoire">Téléphone</label>

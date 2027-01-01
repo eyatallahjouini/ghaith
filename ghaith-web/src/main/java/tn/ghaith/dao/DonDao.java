@@ -5,6 +5,7 @@ import tn.ghaith.model.CategorieDon;
 import tn.ghaith.model.Don;
 import tn.ghaith.model.Gouvernorat;
 import tn.ghaith.model.StatutDon;
+import tn.ghaith.model.Utilisateur;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -73,17 +74,21 @@ public class DonDao extends GenericDao<Don> {
             .getResultList();
     }
 
-    /** Les dons encore sans beneficiaire que cet utilisateur peut demander, dans son gouvernorat. */
-    public List<Don> aDemander(Long utilisateurId, Gouvernorat gouvernorat) {
-        return em().createQuery(
+    /**
+     * Les dons encore sans beneficiaire, dans toute la Tunisie (filtre = null) ou dans un gouvernorat.
+     * Ceux du gouvernorat de l'utilisateur viennent en premier : ce sont les seuls qu'il peut demander.
+     */
+    public List<Don> aDemander(Utilisateur moi, Gouvernorat filtre) {
+        TypedQuery<Don> requete = em().createQuery(
                 "SELECT d FROM Don d WHERE d.statut = :statut AND d.beneficiaire IS NULL " +
-                "AND d.donateur.id <> :moi AND d.gouvernorat = :gouvernorat " +
+                "AND d.donateur.id <> :moi " + (filtre == null ? "" : "AND d.gouvernorat = :filtre ") +
                 "AND NOT EXISTS (SELECT x FROM Demande x WHERE x.don = d AND x.demandeur.id = :moi) " +
-                "ORDER BY d.dateCreation DESC", Don.class)
+                "ORDER BY CASE WHEN d.gouvernorat = :chezMoi THEN 0 ELSE 1 END, d.dateCreation DESC", Don.class)
             .setParameter("statut", StatutDon.VALIDE)
-            .setParameter("moi", utilisateurId)
-            .setParameter("gouvernorat", gouvernorat)
-            .getResultList();
+            .setParameter("moi", moi.getId())
+            .setParameter("chezMoi", moi.getGouvernorat());
+        if (filtre != null) requete.setParameter("filtre", filtre);
+        return requete.getResultList();
     }
 
     /** Jointure : les dons attribues a la personne qui a ce compte. */
