@@ -76,6 +76,7 @@
         <dt><svg class="ic"><use href="#i-colis"/></svg>Quantité</dt><dd><c:out value="${empty don.quantite ? '-' : don.quantite}" /></dd>
         <dt><svg class="ic"><use href="#i-colis"/></svg>Poids</dt><dd>${don.poidsKg}&nbsp;kg</dd>
         <dt><svg class="ic"><use href="#i-lieu"/></svg>Adresse</dt><dd><c:out value="${don.adresseRecuperation}" /> (gouvernorat de ${don.gouvernorat.libelle})</dd>
+        <c:if test="${not empty don.beneficiaire}"><dt><svg class="ic"><use href="#i-camion"/></svg>Livraison à</dt><dd><c:out value="${don.beneficiaire.ville}" /></dd></c:if>
         <dt><svg class="ic"><use href="#i-tel"/></svg>Téléphone</dt><dd><a href="tel:${fn:escapeXml(don.telephoneContact)}"><c:out value="${don.telephoneContact}" /></a></dd>
         <dt><svg class="ic"><use href="#i-profil"/></svg>Donateur</dt><dd><c:out value="${don.donateur.nomComplet}" /></dd>
         <dt><svg class="ic"><use href="#i-calendrier"/></svg>Disponible jusqu'au</dt><dd>${g:date(don.dateLimite)}</dd>
@@ -147,7 +148,7 @@
             <div style="border-top:1px solid var(--line, #dde5e7);padding:16px 0">
               <strong><c:out value="${x.demandeur.nomComplet}" /></strong> <span class="small muted">· <c:out value="${x.demandeur.telephone}" /> · ${g:date(x.dateCreation)}</span>
               <p style="margin:8px 0"><c:out value="${x.raison}" /></p>
-              <p class="small muted">Adresse&nbsp;: <c:out value="${x.adresse}" /></p>
+              <p class="small muted">Adresse&nbsp;: <c:out value="${x.adresse}" />, <strong>${x.demandeur.gouvernorat.libelle}</strong></p>
               <form method="post" action="${ctx}/admin/demandes/accepter" style="margin-bottom:8px">
                 <input type="hidden" name="csrf" value="${csrf}">
                 <input type="hidden" name="id" value="${x.id}">

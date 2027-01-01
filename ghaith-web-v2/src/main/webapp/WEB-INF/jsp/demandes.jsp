@@ -4,7 +4,7 @@
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
 <div class="entete-page">
-  <div><h1>Recevoir un don</h1><p class="sous">Les dons de toute la Tunisie. Vous pouvez demander ceux de votre gouvernorat&nbsp;: <strong>${moi.gouvernorat.libelle}</strong>.
+  <div><h1>Recevoir un don</h1><p class="sous">Demandez un don, où que vous soyez en Tunisie&nbsp;: un bénévole vous l'apporte.
     L'administrateur étudie chaque demande avec l'association.</p></div>
 </div>
 
@@ -60,8 +60,6 @@
             <span class="small muted">${d.categorie.libelle}<c:if test="${not empty d.quantite}"> · <c:out value="${d.quantite}" /></c:if></span>
             <span class="small"><svg class="ic"><use href="#i-lieu"/></svg> <strong>${d.gouvernorat.libelle}</strong></span>
             <c:if test="${not empty d.description}"><span class="small"><c:out value="${d.description}" /></span></c:if>
-            <c:choose>
-            <c:when test="${d.gouvernorat == moi.gouvernorat}">
             <details>
               <summary>Demander ce don</summary>
               <form method="post" action="${ctx}/demandes/nouvelle" style="margin-top:12px">
@@ -75,9 +73,6 @@
                 <button class="btn btn-bloc" type="submit">Envoyer ma demande</button>
               </form>
             </details>
-            </c:when>
-            <c:otherwise><span class="small muted">Réservé aux habitants de ce gouvernorat.</span></c:otherwise>
-            </c:choose>
           </div>
         </article>
       </c:forEach>

@@ -107,7 +107,7 @@ public class AdminServlet extends BaseServlet {
                 AssociationPartenaire a = associationDao.trouver(Validation.id(req.getParameter("associationId"))).orElse(null);
                 Beneficiaire b = lireBeneficiaire(req, a);
                 donService.valider(admin, don, a, b);
-                succes(req, b == null ? "Don validé : les familles du gouvernorat peuvent maintenant le demander."
+                succes(req, b == null ? "Don validé : les familles peuvent maintenant le demander."
                         : "Don validé : il est maintenant visible par les bénévoles.");
                 rediriger(req, resp, "/dons/detail?id=" + don.getId());
                 break;

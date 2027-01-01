@@ -23,7 +23,7 @@
           <td><c:out value="${m.don.titre}" /></td>
           <td><span class="badge badge-${m.don.statut.couleur}">${m.don.statut.libelle}</span></td>
           <td class="small"><c:out value="${m.don.adresseRecuperation}" />, <c:out value="${m.don.gouvernorat.libelle}" /></td>
-          <td class="small"><c:out value="${empty m.don.beneficiaire ? m.don.association.nom : m.don.beneficiaire.nom}" /></td>
+          <td class="small"><c:out value="${empty m.don.beneficiaire ? m.don.association.nom : m.don.beneficiaire.nom}" /><c:if test="${not empty m.don.beneficiaire}">, <c:out value="${m.don.beneficiaire.ville}" /></c:if></td>
           <td><a class="btn btn-petit" href="${ctx}/missions/detail?id=${m.id}">Suivre</a></td>
         </tr>
       </c:forEach>
@@ -47,7 +47,7 @@
           <img src="${ctx}/photo/don?id=${d.id}" alt="" loading="lazy">
           <div class="corps">
             <span class="titre"><c:out value="${d.titre}" /></span>
-            <span class="small"><strong><c:out value="${d.gouvernorat.libelle}" /></strong> → <c:out value="${d.association.nom}" /></span>
+            <span class="small"><strong><c:out value="${d.gouvernorat.libelle}" /></strong> → <strong><c:out value="${d.beneficiaire.ville}" /></strong></span>
             <span class="small muted">${d.poidsKg} kg · avant le ${g:date(d.dateLimite)}</span>
           </div>
         </a>

@@ -25,10 +25,6 @@ public class DemandeService {
             throw new MetierException("Vous ne pouvez pas demander votre propre don.");
         }
         if (!don.isOuvertAuxDemandes()) throw new MetierException("Ce don n'est plus disponible.", 409);
-        if (don.getGouvernorat() != demandeur.getGouvernorat()) {
-            throw MetierException.interdit("Vous ne pouvez demander que les dons de votre gouvernorat ("
-                    + demandeur.getGouvernorat().getLibelle() + ").");
-        }
         long enAttente = 0;
         for (Demande d : demandeDao.parDemandeur(demandeur.getId())) {
             if (d.getDon().getId().equals(don.getId())) throw new MetierException("Vous avez déjà demandé ce don.", 409);

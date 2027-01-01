@@ -76,7 +76,7 @@ public class DonDao extends GenericDao<Don> {
 
     /**
      * Les dons encore sans beneficiaire, dans toute la Tunisie (filtre = null) ou dans un gouvernorat.
-     * Ceux du gouvernorat de l'utilisateur viennent en premier : ce sont les seuls qu'il peut demander.
+     * Ceux du gouvernorat de l'utilisateur viennent en premier.
      */
     public List<Don> aDemander(Utilisateur moi, Gouvernorat filtre) {
         TypedQuery<Don> requete = em().createQuery(
