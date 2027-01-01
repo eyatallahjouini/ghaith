@@ -1,5 +1,6 @@
 package tn.ghaith.dao;
 
+import tn.ghaith.model.AssociationPartenaire;
 import tn.ghaith.model.Beneficiaire;
 
 import java.util.List;
@@ -26,6 +27,16 @@ public class BeneficiaireDao extends GenericDao<Beneficiaire> {
                 Beneficiaire.class)
             .setParameter("compte", utilisateurId)
             .setParameter("assoc", associationId)
+            .getResultStream()
+            .findFirst();
+    }
+
+    /** La fiche qui represente l'association elle-meme (meme nom, sans compte), quand c'est elle qui recoit le don. */
+    public Optional<Beneficiaire> associationElleMeme(AssociationPartenaire association) {
+        return em().createQuery("SELECT b FROM Beneficiaire b WHERE b.association.id = :assoc AND b.nom = :nom "
+                + "AND b.utilisateur IS NULL", Beneficiaire.class)
+            .setParameter("assoc", association.getId())
+            .setParameter("nom", association.getNom())
             .getResultStream()
             .findFirst();
     }

@@ -105,7 +105,7 @@ public class AdminServlet extends BaseServlet {
             case "/dons/valider": {
                 Don don = chargerDon(req);
                 AssociationPartenaire a = associationDao.trouver(Validation.id(req.getParameter("associationId"))).orElse(null);
-                Beneficiaire b = beneficiaireDao.trouver(Validation.id(req.getParameter("beneficiaireId"))).orElse(null);
+                Beneficiaire b = lireBeneficiaire(req, a);
                 donService.valider(admin, don, a, b);
                 succes(req, b == null ? "Don validé : les familles du gouvernorat peuvent maintenant le demander."
                         : "Don validé : il est maintenant visible par les bénévoles.");
@@ -114,8 +114,7 @@ public class AdminServlet extends BaseServlet {
             }
             case "/dons/attribuer": {
                 Don don = chargerDon(req);
-                donService.attribuer(admin, don,
-                        beneficiaireDao.trouver(Validation.id(req.getParameter("beneficiaireId"))).orElse(null));
+                donService.attribuer(admin, don, lireBeneficiaire(req, don.getAssociation()));
                 succes(req, "Don attribué : il est maintenant visible par les bénévoles.");
                 rediriger(req, resp, "/dons/detail?id=" + don.getId());
                 break;
@@ -193,6 +192,13 @@ public class AdminServlet extends BaseServlet {
     private Don chargerDon(HttpServletRequest req) {
         return donDao.trouver(Validation.id(req.getParameter("id")))
                 .orElseThrow(() -> MetierException.introuvable("Don"));
+    }
+
+    /** Le beneficiaire choisi dans la liste : une personne, ou l'association elle-meme (valeur "association"). */
+    private Beneficiaire lireBeneficiaire(HttpServletRequest req, AssociationPartenaire association) {
+        String choix = req.getParameter("beneficiaireId");
+        if ("association".equals(choix) && association != null) return associationService.associationCommeBeneficiaire(association);
+        return beneficiaireDao.trouver(Validation.id(choix)).orElse(null);
     }
 
     private Demande chargerDemande(HttpServletRequest req) {

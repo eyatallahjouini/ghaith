@@ -2,11 +2,11 @@
 
 Projet Java EE : une application web (Servlets, JSP/JSTL, JPA, services REST JAX-RS) et un service Spring Boot indépendant de statistiques, sur la même base PostgreSQL.
 
-Un **donateur** déclare un don (photo, poids en kg, gouvernorat, adresse, téléphone). L'**administrateur** le valide et choisit l'association partenaire. Une personne du même gouvernorat qui en a besoin le **demande** depuis son compte, en expliquant pourquoi ; l'administrateur vérifie avec l'association et accepte une seule demande : cette personne devient le **bénéficiaire**. Un **bénévole** du **même gouvernorat**, dont le véhicule peut porter le poids du don, accepte la mission, photographie la récupération puis la livraison.
+Un **donateur** déclare un don (photo, poids en kg, gouvernorat, adresse, téléphone). L'**administrateur** le valide et choisit l'association partenaire. Une personne du même gouvernorat qui en a besoin le **demande** depuis son compte, en expliquant pourquoi ; l'administrateur vérifie avec l'association et accepte une seule demande : cette personne devient le **bénéficiaire**. L'administrateur peut aussi donner le don directement à l'**association**, qui le distribue elle-même. Un **bénévole** du **même gouvernorat**, dont le véhicule peut porter le poids du don, accepte la mission, photographie la récupération puis la livraison.
 
 Le bénéficiaire est le seul à voir le **code de livraison** (6 chiffres et QR code, à usage unique). Il le montre au bénévole quand il a le don, et le bénévole le saisit ou le scanne : la livraison est confirmée. Le bénévole ne peut donc pas confirmer seul. Si le bénéficiaire signale « Non reçu », le bénévole est **suspendu** jusqu'à la décision de l'administrateur.
 
-Une famille qui n'a pas de compte peut aussi être ajoutée par l'administrateur : elle suit ses dons et trouve son code avec un **lien secret**.
+Une famille qui n'a pas de compte peut être ajoutée par l'administrateur. Elle, comme l'association, suit ses dons et trouve son code avec un **lien secret**.
 
 ## Contenu du dépôt
 

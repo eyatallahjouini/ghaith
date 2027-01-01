@@ -53,6 +53,15 @@ public class AssociationService {
         return JpaUtil.tx(() -> beneficiaireDao.ajouter(b));
     }
 
+    /**
+     * Le don peut aller a l'association elle-meme (elle le distribue ensuite) : elle a alors sa propre fiche
+     * beneficiaire, avec un lien secret ou elle trouve le code de livraison. La fiche est creee une seule fois.
+     */
+    public Beneficiaire associationCommeBeneficiaire(AssociationPartenaire a) {
+        return beneficiaireDao.associationElleMeme(a).orElseGet(() ->
+                ajouterBeneficiaire(a.getId(), a.getNom(), a.getTelephone(), a.getAdresse(), a.getVille()));
+    }
+
     /** Si le lien a fuite, l'admin en genere un nouveau : l'ancien ne marche plus. */
     public void regenererLien(Long beneficiaireId) {
         Beneficiaire b = beneficiaireDao.trouver(beneficiaireId).orElseThrow(() -> MetierException.introuvable("Bénéficiaire"));

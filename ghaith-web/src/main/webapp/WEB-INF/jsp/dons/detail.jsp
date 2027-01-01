@@ -118,14 +118,15 @@
             </select>
           </div>
           <div class="champ">
-            <label for="beneficiaireId">Bénéficiaire (facultatif)</label>
+            <label for="beneficiaireId">Qui reçoit le don&nbsp;?</label>
             <select id="beneficiaireId" name="beneficiaireId">
-              <option value="">Aucun : les familles pourront le demander</option>
+              <option value="">Personne encore : les familles pourront le demander</option>
+              <option value="association">L'association elle-même</option>
               <c:forEach var="b" items="${beneficiaires}">
-                <option value="${b.id}"><c:out value="${b.nom}" /> (<c:out value="${b.association.nom}" />)</option>
+                <c:if test="${b.nom != b.association.nom}"><option value="${b.id}"><c:out value="${b.nom}" /> (<c:out value="${b.association.nom}" />)</option></c:if>
               </c:forEach>
             </select>
-            <span class="aide">Le bénéficiaire doit être suivi par l'association choisie.</span>
+            <span class="aide">Une famille de la liste doit être suivie par l'association choisie.</span>
           </div>
           <button class="btn btn-bloc" type="submit">Valider</button>
         </form>
@@ -177,14 +178,15 @@
         </c:forEach>
         <c:if test="${nbAttente == 0}"><p class="muted">Aucune demande pour l'instant.</p></c:if>
         <details>
-          <summary class="small">Attribuer à une famille sans compte</summary>
+          <summary class="small">Attribuer à l'association ou à une famille sans compte</summary>
           <form method="post" action="${ctx}/admin/dons/attribuer" style="margin-top:8px">
             <input type="hidden" name="csrf" value="${csrf}">
             <input type="hidden" name="id" value="${don.id}">
-            <div class="champ"><label for="attribuerA" class="obligatoire">Bénéficiaire suivi par l'association</label>
+            <div class="champ"><label for="attribuerA" class="obligatoire">Qui reçoit le don&nbsp;?</label>
               <select id="attribuerA" name="beneficiaireId" required>
                 <option value="">Choisir…</option>
-                <c:forEach var="b" items="${beneficiaires}"><c:if test="${b.association.id == don.association.id}"><option value="${b.id}"><c:out value="${b.nom}" /></option></c:if></c:forEach>
+                <option value="association">L'association elle-même</option>
+                <c:forEach var="b" items="${beneficiaires}"><c:if test="${b.association.id == don.association.id and b.nom != b.association.nom}"><option value="${b.id}"><c:out value="${b.nom}" /></option></c:if></c:forEach>
               </select></div>
             <button class="btn btn-secondaire btn-bloc" type="submit">Attribuer</button>
           </form>
