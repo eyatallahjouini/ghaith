@@ -96,7 +96,7 @@ public class Don {
     @OneToMany(mappedBy = "don", cascade = CascadeType.REMOVE)
     private List<Demande> demandes = new ArrayList<>();
 
-    /** Valide mais sans beneficiaire : les utilisateurs du gouvernorat peuvent le demander. */
+    /** Valide mais sans beneficiaire : tous les comptes peuvent le demander. */
     public boolean isOuvertAuxDemandes() {
         return statut == StatutDon.VALIDE && beneficiaire == null;
     }

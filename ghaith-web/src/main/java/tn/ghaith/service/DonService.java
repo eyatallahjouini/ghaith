@@ -100,7 +100,7 @@ public class DonService {
 
     /**
      * L'admin valide le don et choisit l'association. S'il connait deja le beneficiaire, il l'indique ;
-     * sinon le don est propose aux utilisateurs du gouvernorat, qui peuvent le demander.
+     * sinon le don est propose a tous les comptes, de toute la Tunisie, qui peuvent le demander.
      */
     public void valider(Utilisateur admin, Don don, AssociationPartenaire association, Beneficiaire beneficiaire) {
         exigerAdmin(admin);
