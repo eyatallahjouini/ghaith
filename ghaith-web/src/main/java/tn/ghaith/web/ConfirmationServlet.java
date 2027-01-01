@@ -13,8 +13,8 @@ import tn.ghaith.service.MetierException;
 import java.io.IOException;
 
 /**
- * Page publique ouverte en scannant le QR code du benevole (/confirmation?code=...).
- * Le beneficiaire confirme la reception, ou signale un probleme. Le code ne sert qu'une fois.
+ * Page ouverte quand le benevole scanne le QR code affiche chez le beneficiaire (/confirmation?code=...).
+ * Il faut etre connecte avec le compte du benevole de cette mission. Le code ne sert qu'une fois.
  */
 @WebServlet(name = "ConfirmationServlet", urlPatterns = "/confirmation")
 public class ConfirmationServlet extends BaseServlet {
@@ -27,21 +27,21 @@ public class ConfirmationServlet extends BaseServlet {
         String code = req.getParameter("code");
         Mission m = code == null ? null : missionDao.parQrToken(code).orElse(null);
         if (m == null) throw new MetierException("Ce QR code n'est pas reconnu.", 404);
+        if (!m.getTransporteur().getId().equals(moi(req).getId())) {
+            throw MetierException.interdit("Seul le bénévole qui apporte ce don peut scanner ce QR code.");
+        }
         req.setAttribute("mission", m);
         req.setAttribute("don", m.getDon());
         req.setAttribute("code", code);
-        req.setAttribute("csrf", jetonCsrf(req.getSession()));
         vue(req, resp, "confirmation");
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         verifierCsrf(req);
-        boolean recu = "recu".equals(req.getParameter("reponse"));
         try {
-            Don don = donService.confirmerParQr(req.getParameter("code"), recu, req.getParameter("commentaire"));
+            Don don = donService.confirmerParQr(moi(req), req.getParameter("code"));
             req.setAttribute("don", don);
-            req.setAttribute("recu", recu);
             vue(req, resp, "confirmation-merci");
         } catch (MetierException e) {
             erreur(req, e.getMessage());

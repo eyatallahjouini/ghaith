@@ -10,7 +10,7 @@
       suivis par nos associations partenaires. Chaque livraison est prouvée par des photos, un QR code à usage unique
       et la confirmation du bénéficiaire.</p>
     <div class="actions">
-      <a class="btn" href="${ctx}/inscription">Je veux donner ou transporter</a>
+      <a class="btn" href="${ctx}/inscription">Créer mon compte</a>
       <a class="btn btn-secondaire" href="${ctx}/login">J'ai déjà un compte</a>
     </div>
   </div>
@@ -28,9 +28,9 @@
 <h2>Comment ça marche</h2>
 <div class="parcours">
   <div class="carte"><h3>Le donateur déclare</h3><p class="muted small">Photo, adresse de récupération et numéro de téléphone.</p></div>
-  <div class="carte"><h3>L'association valide</h3><p class="muted small">L'administrateur vérifie le don et choisit l'association et le bénéficiaire.</p></div>
+  <div class="carte"><h3>L'administrateur attribue</h3><p class="muted small">Les familles demandent le don. Il vérifie avec l'association et accepte une demande.</p></div>
   <div class="carte"><h3>Un bénévole transporte</h3><p class="muted small">Il accepte la mission avec un véhicule adapté et photographie la récupération.</p></div>
-  <div class="carte"><h3>Le bénéficiaire confirme</h3><p class="muted small">Il scanne le QR code à usage unique du bénévole : la livraison est prouvée.</p></div>
+  <div class="carte"><h3>Le bénéficiaire confirme</h3><p class="muted small">Il donne son code à usage unique au bénévole : la livraison est prouvée.</p></div>
 </div>
 
 <%@ include file="/WEB-INF/jspf/footer.jspf" %>

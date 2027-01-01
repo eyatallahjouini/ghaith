@@ -44,6 +44,14 @@
       </c:choose>
     </div>
 
+    <c:if test="${not empty demandes}">
+  <div class="carte">
+    <h2>Demandes à étudier (${fn:length(demandes)})</h2>
+    <c:forEach var="x" items="${demandes}">
+      <p><a href="${ctx}/dons/detail?id=${x.don.id}"><c:out value="${x.don.titre}" /></a> · <c:out value="${x.demandeur.nomComplet}" /></p>
+    </c:forEach>
+  </div>
+</c:if>
     <c:if test="${not empty litiges}">
       <div class="carte" style="border-color:var(--g-accent)">
         <h2>Litiges à traiter</h2>

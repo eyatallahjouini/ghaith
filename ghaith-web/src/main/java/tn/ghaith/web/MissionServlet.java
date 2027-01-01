@@ -22,12 +22,12 @@ import java.util.stream.Collectors;
  * Espace benevole transporteur :
  *  GET  /missions                 dons disponibles + mes missions
  *  POST /missions/accepter        accepter un don valide
- *  GET  /missions/detail?id=      suivi de la mission (etapes, QR code)
- *  POST /missions/recuperation    photo de recuperation  -> RECUPERE + QR code
+ *  GET  /missions/detail?id=      suivi de la mission (etapes, saisie du code)
+ *  POST /missions/recuperation    photo de recuperation  -> RECUPERE, le code apparait chez le beneficiaire
  *  POST /missions/livraison       photo de livraison     -> LIVRE
+ *  POST /missions/code            code a 6 chiffres donne par le beneficiaire -> CONFIRME
  *  POST /missions/abandonner      -> le don redevient VALIDE
- *  POST /missions/nouveau-qr      regenerer un QR expire
- *  GET  /missions/qr?id=          image PNG du QR code
+ *  POST /missions/nouveau-qr      regenerer un code expire
  */
 @WebServlet(name = "MissionServlet", urlPatterns = {"/missions", "/missions/*"})
 @MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 10 * 1024 * 1024)
@@ -60,22 +60,7 @@ public class MissionServlet extends BaseServlet {
                 }
                 req.setAttribute("mission", m);
                 req.setAttribute("don", m.getDon());
-                req.setAttribute("lienConfirmation", lienConfirmation(req, m));
                 vue(req, resp, "missions/detail");
-                break;
-            }
-            case "/qr": {
-                Mission m = chargerMission(req);
-                if (!m.getTransporteur().getId().equals(moi.getId()) && !moi.isAdmin()) {
-                    throw MetierException.interdit("Cette mission n'est pas la vôtre.");
-                }
-                if (m.getQrToken() == null) {
-                    introuvable(resp);
-                    return;
-                }
-                resp.setContentType("image/png");
-                resp.setHeader("Cache-Control", "no-store");
-                resp.getOutputStream().write(QrCodeUtil.png(lienConfirmation(req, m), 320));
                 break;
             }
             default:
@@ -101,14 +86,21 @@ public class MissionServlet extends BaseServlet {
             case "/recuperation": {
                 Mission m = chargerMission(req);
                 donService.confirmerRecuperation(moi, m, lirePhoto(req, "photo", TypePhoto.RECUPERATION));
-                succes(req, "Récupération enregistrée. Le QR code de livraison est prêt.");
+                succes(req, "Récupération enregistrée. Le bénéficiaire a reçu son code de livraison.");
                 rediriger(req, resp, "/missions/detail?id=" + m.getId());
                 break;
             }
             case "/livraison": {
                 Mission m = chargerMission(req);
                 donService.confirmerLivraison(moi, m, lirePhoto(req, "photo", TypePhoto.LIVRAISON));
-                succes(req, "Livraison enregistrée. Faites scanner le QR code par le bénéficiaire.");
+                succes(req, "Livraison enregistrée. Demandez maintenant son code au bénéficiaire.");
+                rediriger(req, resp, "/missions/detail?id=" + m.getId());
+                break;
+            }
+            case "/code": {
+                Mission m = chargerMission(req);
+                Don don = donService.confirmerParCode(moi, m, req.getParameter("code"));
+                succes(req, "Merci ! La livraison de « " + don.getTitre() + " » est confirmée.");
                 rediriger(req, resp, "/missions/detail?id=" + m.getId());
                 break;
             }
@@ -122,7 +114,7 @@ public class MissionServlet extends BaseServlet {
             case "/nouveau-qr": {
                 Mission m = chargerMission(req);
                 donService.regenererQr(moi, m);
-                succes(req, "Nouveau QR code généré (valable " + DonService.QR_VALIDITE_HEURES + " h).");
+                succes(req, "Nouveau code envoyé au bénéficiaire (valable " + DonService.QR_VALIDITE_HEURES + " h).");
                 rediriger(req, resp, "/missions/detail?id=" + m.getId());
                 break;
             }
@@ -136,12 +128,23 @@ public class MissionServlet extends BaseServlet {
                 .orElseThrow(() -> MetierException.introuvable("Mission"));
     }
 
+    /** Image PNG du QR code de livraison. Appele seulement depuis les pages du beneficiaire (compte ou lien secret). */
+    static void envoyerQr(HttpServletRequest req, HttpServletResponse resp, Don don) throws IOException {
+        Mission m = don.getMission();
+        if (m == null || !m.isQrValide()) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        resp.setContentType("image/png");
+        resp.setHeader("Cache-Control", "no-store");
+        resp.getOutputStream().write(QrCodeUtil.png(lienConfirmation(req, m), 320));
+    }
+
     /**
      * Adresse encodee dans le QR code. On reprend l'hote utilise par le navigateur :
-     * pour scanner avec un telephone, ouvrir le site via l'adresse IP du PC (ex : http://192.168.1.10:8080/ghaith).
+     * pour scanner avec un telephone, ouvrir le site via l'adresse IP du PC (ex : http://192.168.1.10:8080/ghaith-v3).
      */
     static String lienConfirmation(HttpServletRequest req, Mission m) {
-        if (m.getQrToken() == null) return null;
         String port = (req.getServerPort() == 80 || req.getServerPort() == 443) ? "" : ":" + req.getServerPort();
         return req.getScheme() + "://" + req.getServerName() + port + req.getContextPath()
                 + "/confirmation?code=" + m.getQrToken();

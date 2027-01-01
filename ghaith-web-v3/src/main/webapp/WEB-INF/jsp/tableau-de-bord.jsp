@@ -11,8 +11,14 @@
   <div class="actions">
     <a class="btn btn-grand anime" href="${ctx}/dons/nouveau"><svg class="ic tourne"><use href="#i-plus"/></svg>Déclarer un don</a>
     <a class="btn btn-grand btn-secondaire anime" href="${ctx}/missions"><svg class="ic roule"><use href="#i-camion"/></svg>Transporter</a>
+    <a class="btn btn-grand btn-secondaire anime" href="${ctx}/demandes"><svg class="ic bat"><use href="#i-beneficiaire"/></svg>Recevoir un don</a>
   </div>
 </section>
+
+<c:forEach var="d" items="${aRecevoir}">
+  <div class="alerte alerte-info"><svg class="ic"><use href="#i-beneficiaire"/></svg><span>Vous allez recevoir <strong><c:out value="${d.titre}" /></strong>.
+    <a href="${ctx}/demandes#don-${d.id}">${d.statut == 'RECUPERE' or d.statut == 'LIVRE' ? 'Voir mon code de livraison' : 'Suivre'}</a></span></div>
+</c:forEach>
 
 <div class="chiffres">
   <a class="tuile anime" href="${ctx}/dons" data-reveal style="--i:0">

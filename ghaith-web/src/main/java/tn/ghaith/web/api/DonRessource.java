@@ -134,11 +134,11 @@ public class DonRessource {
 
     /**
      * Un admin voit tout ; un utilisateur voit ses dons, ceux qu'il transporte
-     * et les dons valides de SON gouvernorat (regle de zone).
+     * et les dons valides de SON gouvernorat qui ont deja un beneficiaire (regle de zone).
      */
     private static boolean peutVoir(Utilisateur moi, Don d) {
         if (moi.isAdmin()) return true;
-        if (d.getStatut() == StatutDon.VALIDE && d.getGouvernorat() == moi.getGouvernorat()) return true;
+        if (d.isPretATransporter() && d.getGouvernorat() == moi.getGouvernorat()) return true;
         if (d.getDonateur().getId().equals(moi.getId())) return true;
         return d.getMissions().stream().anyMatch(m -> m.getTransporteur().getId().equals(moi.getId()));
     }

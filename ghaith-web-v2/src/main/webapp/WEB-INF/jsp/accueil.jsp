@@ -20,7 +20,7 @@
         suivis par nos associations partenaires. Chaque livraison est prouvée par des photos, un QR code à usage unique
         et la confirmation du bénéficiaire.</p>
       <div class="actions" data-reveal style="--i:4">
-        <a class="btn btn-grand anime" href="${ctx}/inscription"><svg class="ic saut"><use href="#i-don"/></svg>Je veux donner ou transporter</a>
+        <a class="btn btn-grand anime" href="${ctx}/inscription"><svg class="ic saut"><use href="#i-don"/></svg>Créer mon compte</a>
         <a class="btn btn-grand btn-secondaire anime" href="${ctx}/login">J'ai déjà un compte<svg class="ic glisse-auto"><use href="#i-fleche"/></svg></a>
       </div>
       <div class="hero-preuves" data-reveal style="--i:5">
@@ -91,7 +91,7 @@
       </article>
       <article class="etape-carte anime" data-reveal style="--i:1">
         <span class="num">02</span><div class="bulle"><svg class="ic ic-lg trace"><use href="#i-bouclier"/></svg></div>
-        <h3>L'association valide</h3><p>L'administrateur vérifie le don et choisit l'association et le bénéficiaire.</p>
+        <h3>L'administrateur attribue</h3><p>Les familles demandent le don. Il vérifie avec l'association et accepte une demande.</p>
       </article>
       <article class="etape-carte anime" data-reveal style="--i:2">
         <span class="num">03</span><div class="bulle"><svg class="ic ic-lg roule"><use href="#i-camion"/></svg></div>
@@ -99,7 +99,7 @@
       </article>
       <article class="etape-carte anime" data-reveal style="--i:3">
         <span class="num">04</span><div class="bulle"><svg class="ic ic-lg trace"><use href="#i-qr"/></svg></div>
-        <h3>Le bénéficiaire confirme</h3><p>Il scanne le QR code à usage unique du bénévole : la livraison est prouvée.</p>
+        <h3>Le bénéficiaire confirme</h3><p>Il donne son code à usage unique au bénévole : la livraison est prouvée.</p>
       </article>
     </div>
   </div>
@@ -116,9 +116,9 @@
       <div class="preuve anime" data-reveal style="--i:0"><svg class="ic ic-xl saut"><use href="#i-photo"/></svg>
         <h3>Des photos datées</h3><p class="muted">Au dépôt, à la récupération et à la livraison. Chacun voit le même don à chaque étape.</p></div>
       <div class="preuve anime" data-reveal style="--i:1"><svg class="ic ic-xl trace"><use href="#i-qr"/></svg>
-        <h3>Un QR code unique</h3><p class="muted">Généré pour chaque mission, valable une seule fois et pour une durée limitée.</p></div>
+        <h3>Un QR code unique</h3><p class="muted">Seul le bénéficiaire le voit. Il est valable une seule fois et pour une durée limitée.</p></div>
       <div class="preuve anime" data-reveal style="--i:2"><svg class="ic ic-xl bat"><use href="#i-beneficiaire"/></svg>
-        <h3>La parole du bénéficiaire</h3><p class="muted">Il confirme la réception ou signale un problème, sans créer de compte, avec son lien secret.</p></div>
+        <h3>La parole du bénéficiaire</h3><p class="muted">Il donne son code quand il a le don, ou signale un problème. Sans compte, il utilise un lien secret.</p></div>
     </div>
   </div>
 </section>
@@ -130,7 +130,7 @@
       <div class="gouttes" aria-hidden="true"></div>
       <span class="etiquette">Rejoindre Ghaith</span>
       <h2>Vous avez quelque chose à donner&nbsp;?</h2>
-      <p class="muted" style="max-width:52ch;margin-inline:auto">Un seul compte pour donner et, si vous avez un véhicule, transporter des dons près de chez vous.</p>
+      <p class="muted" style="max-width:52ch;margin-inline:auto">Un seul compte pour donner, demander un don et, si vous avez un véhicule, transporter.</p>
       <div class="actions" style="justify-content:center;margin-top:24px">
         <a class="btn btn-grand anime" href="${ctx}/inscription"><svg class="ic saut"><use href="#i-plus"/></svg>Créer mon compte</a>
         <a class="btn btn-grand btn-secondaire" href="${ctx}/login">Connexion</a>

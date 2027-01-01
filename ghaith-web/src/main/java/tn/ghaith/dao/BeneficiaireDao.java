@@ -20,6 +20,16 @@ public class BeneficiaireDao extends GenericDao<Beneficiaire> {
             .findFirst();
     }
 
+    /** La fiche beneficiaire d'un compte dans une association. */
+    public Optional<Beneficiaire> parCompte(Long utilisateurId, Long associationId) {
+        return em().createQuery("SELECT b FROM Beneficiaire b WHERE b.utilisateur.id = :compte AND b.association.id = :assoc",
+                Beneficiaire.class)
+            .setParameter("compte", utilisateurId)
+            .setParameter("assoc", associationId)
+            .getResultStream()
+            .findFirst();
+    }
+
     public List<Beneficiaire> tousAvecAssociation() {
         return em().createQuery(
                 "SELECT b FROM Beneficiaire b JOIN FETCH b.association a ORDER BY a.nom, b.nom", Beneficiaire.class)

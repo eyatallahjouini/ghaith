@@ -92,6 +92,26 @@ public class Don {
     @OrderBy("date")
     private List<Historique> historique = new ArrayList<>();
 
+    /** Demandes recues pour ce don (supprimees avec lui). */
+    @OneToMany(mappedBy = "don", cascade = CascadeType.REMOVE)
+    private List<Demande> demandes = new ArrayList<>();
+
+    /** Valide mais sans beneficiaire : les utilisateurs du gouvernorat peuvent le demander. */
+    public boolean isOuvertAuxDemandes() {
+        return statut == StatutDon.VALIDE && beneficiaire == null;
+    }
+
+    /** Valide et attribue a quelqu'un : un benevole peut le transporter. */
+    public boolean isPretATransporter() {
+        return statut == StatutDon.VALIDE && beneficiaire != null;
+    }
+
+    /** Vrai si cet utilisateur est la personne qui recoit le don. */
+    public boolean estDestineA(Utilisateur u) {
+        return beneficiaire != null && beneficiaire.getUtilisateur() != null
+                && beneficiaire.getUtilisateur().getId().equals(u.getId());
+    }
+
     public void ajouterPhoto(Photo p) {
         p.setDon(this);
         photos.add(p);

@@ -2,7 +2,11 @@
 
 Projet Java EE : une application web (Servlets, JSP/JSTL, JPA, services REST JAX-RS) et un service Spring Boot indépendant de statistiques, sur la même base PostgreSQL.
 
-Un **donateur** déclare un don (photo, poids en kg, gouvernorat, adresse, téléphone). L'**administrateur** le valide et choisit l'association partenaire et le bénéficiaire. Un **bénévole** du **même gouvernorat**, dont le véhicule peut porter le poids du don, accepte la mission, photographie la récupération puis la livraison. Le **bénéficiaire** (sans compte, avec un lien secret) confirme la réception en scannant le QR code à usage unique du bénévole, ou en saisissant le **code à 6 chiffres** affiché à côté. S'il signale « Non reçu », le bénévole est **suspendu** jusqu'à la décision de l'administrateur.
+Un **donateur** déclare un don (photo, poids en kg, gouvernorat, adresse, téléphone). L'**administrateur** le valide et choisit l'association partenaire. Une personne du même gouvernorat qui en a besoin le **demande** depuis son compte, en expliquant pourquoi ; l'administrateur vérifie avec l'association et accepte une seule demande : cette personne devient le **bénéficiaire**. Un **bénévole** du **même gouvernorat**, dont le véhicule peut porter le poids du don, accepte la mission, photographie la récupération puis la livraison.
+
+Le bénéficiaire est le seul à voir le **code de livraison** (6 chiffres et QR code, à usage unique). Il le montre au bénévole quand il a le don, et le bénévole le saisit ou le scanne : la livraison est confirmée. Le bénévole ne peut donc pas confirmer seul. Si le bénéficiaire signale « Non reçu », le bénévole est **suspendu** jusqu'à la décision de l'administrateur.
+
+Une famille qui n'a pas de compte peut aussi être ajoutée par l'administrateur : elle suit ses dons et trouve son code avec un **lien secret**.
 
 ## Contenu du dépôt
 
@@ -86,12 +90,14 @@ Mots de passe de test, uniquement pour la démo.
 | amira@ghaith.tn | Ghaith@2026 | Donatrice et bénévole, voiture 250 kg (Sfax) |
 | walid@ghaith.tn | Ghaith@2026 | Bénévole, camionnette 1200 kg (Sfax) |
 | ines@ghaith.tn | Ghaith@2026 | Donatrice (Sousse) |
+| salma@ghaith.tn | Ghaith@2026 | Bénéficiaire (Tunis) : elle a le code de la « Machine à laver » |
+| nadia@ghaith.tn | Ghaith@2026 | Elle demande les « Vêtements femme » (Sousse), l'admin doit répondre |
 | mehdi@ghaith.tn | Ghaith@2026 | Bénévole, voiture 350 kg (Sousse), **suspendu** (litige « Déambulateur » à résoudre par l'admin) |
 
 Les mots de passe sont stockés hachés avec BCrypt (`$2a$12$...`).
 
-Liens secrets de bénéficiaires :
-- Famille Hamdi (reçoit la « Machine à laver », livrée, à confirmer) : http://localhost:8080/ghaith-v3/beneficiaire?t=demo-famille-hamdi-7Qm2xL9pR4vT8sK1
+Liens secrets de bénéficiaires (accès sans compte) :
+- Famille Hamdi, la même que le compte de Salma (reçoit la « Machine à laver », livrée, à confirmer) : http://localhost:8080/ghaith-v3/beneficiaire?t=demo-famille-hamdi-7Qm2xL9pR4vT8sK1
 - Foyer d'El Omrane : http://localhost:8080/ghaith-v3/beneficiaire?t=demo-foyer-el-omrane-3Hc6nW1yZ5bJ2dF0
 
 Tester l'API sans Postman (Node, rien à installer ; base fraîchement remise à zéro) :
@@ -102,7 +108,7 @@ node scripts\tester-postman.js http://localhost:8080/ghaith-v3 http://localhost:
 
 Avec Postman, donner à la variable `baseUrl` de la collection la valeur `http://localhost:8080/ghaith-v3`.
 
-Tests unitaires (validation des saisies, BCrypt, codes de livraison) :
+Tests unitaires (validation des saisies, BCrypt, codes de livraison, attribution d'un don) :
 
 ```powershell
 cd ghaith-web; mvn test
@@ -118,9 +124,9 @@ psql -U ghaith -h localhost -p 5433 -d ghaith -f database/reset.sql
 
 | Exigence | Où dans le code |
 |---|---|
-| ≥ 4 entités JPA liées | `ghaith-web/src/main/java/tn/ghaith/model` : 9 entités (Utilisateur, Don, Photo, Vehicule, Mission, Beneficiaire, AssociationPartenaire, Notification, Historique) |
+| ≥ 4 entités JPA liées | `ghaith-web/src/main/java/tn/ghaith/model` : 10 entités (Utilisateur, Don, Photo, Vehicule, Mission, Demande, Beneficiaire, AssociationPartenaire, Notification, Historique) |
 | ≥ 3 requêtes JPQL paramétrées dont une jointure | `dao/DonDao.java` (`parStatut`, `parDonateur`, `parAssociation` avec `JOIN`, `parTokenBeneficiaire`), `dao/MissionDao.java` (`parTransporteur` avec `JOIN FETCH`) |
-| ≥ 3 servlets | `web/` : 12 servlets (Accueil, Connexion, Déconnexion, Inscription, Don, Mission, Admin, Profil, Notification, Photo, Confirmation, Beneficiaire) |
+| ≥ 3 servlets | `web/` : 13 servlets (Accueil, Connexion, Déconnexion, Inscription, Don, Demande, Mission, Admin, Profil, Notification, Photo, Confirmation, Beneficiaire) |
 | JSP + JSTL | `src/main/webapp/WEB-INF/jsp` (pages cachées dans WEB-INF : on passe toujours par une servlet) |
 | Filtre d'authentification, 2 profils | `web/filter/AuthFilter.java` (pages, `/admin/*` réservé à ADMIN), `web/filter/ApiAuthFilter.java` (API, HTTP Basic) |
 | Services REST **JAX-RS** `/api/dons` | Jersey 3.1 : `web/api/ApiRest.java` (`@ApplicationPath("/api")`), `web/api/DonRessource.java` (`@Path("/dons")` : GET liste ?statut=&gouvernorat=, GET /{id}, POST → 201 + Location, PUT /{id}, DELETE /{id} → 204, POST /{id}/mission), JSON avec Jackson (`JacksonConfig`, `DonDto`), erreurs JSON 400/401/403/404/409 via `MetierExceptionMapper` et `ErreurApiMapper` |
@@ -128,8 +134,8 @@ psql -U ghaith -h localhost -p 5433 -d ghaith -f database/reset.sql
 | Transactions | `dao/JpaUtil.tx(...)` (commit / rollback), une transaction par méthode de `DonService` |
 | Concurrence | `DonService.accepterMission` : verrou pessimiste `refresh(don, PESSIMISTIC_WRITE)` (SELECT … FOR UPDATE) puis revérification du statut ; `@Version` sur `Don` (verrou optimiste) → 409 si deux acceptations simultanées |
 | Service Spring Boot indépendant, même base | `ghaith-stats/` : dons par statut, top bénévoles, livrés par association et par mois, résumé |
-| Règles métier | `service/DonService.java` + `model/StatutDon.java` (transitions autorisées) ; zone = gouvernorat (`model/Gouvernorat`, 24 valeurs, `DonDao.disponiblesPour` + `accepterMission`) ; poids du don ≤ capacité du véhicule (`DonService.peutPorter`) ; plaque tunisienne `123 TU 4567` unique (`Validation.immatriculation`) ; code court à 6 chiffres (`Mission.codeCourt`, `DonService.confirmerParCode`) ; suspension du transporteur en cas de litige (`Utilisateur.suspendu`, `DonService.ouvrirLitige` / `resoudreLitige`) |
-| Sécurité | mots de passe **BCrypt** (jBCrypt, coût 12, `PasswordUtil`), jeton CSRF sur chaque formulaire, nouvelle session à la connexion, requêtes paramétrées, `c:out` contre le XSS, liens secrets et QR codes aléatoires de 256 bits, code court vérifié seulement depuis le lien secret du bénéficiaire |
+| Règles métier | `service/DonService.java` + `model/StatutDon.java` (transitions autorisées) ; zone = gouvernorat (`model/Gouvernorat`, 24 valeurs, `DonDao.disponiblesPour` + `accepterMission`) ; poids du don ≤ capacité du véhicule (`DonService.peutPorter`) ; plaque tunisienne `123 TU 4567` unique (`Validation.immatriculation`) ; demande d'un don, une seule acceptée (`DemandeService`, `DonService.attribuer`) ; code de livraison visible seulement par le bénéficiaire, saisi par le bénévole, bloqué après 5 erreurs (`Mission.codeCourt`, `DonService.confirmerParCode`) ; suspension du transporteur en cas de litige (`Utilisateur.suspendu`, `DonService.ouvrirLitige` / `resoudreLitige`) |
+| Sécurité | mots de passe **BCrypt** (jBCrypt, coût 12, `PasswordUtil`), jeton CSRF sur chaque formulaire, nouvelle session à la connexion, requêtes paramétrées, `c:out` contre le XSS, liens secrets et QR codes aléatoires de 256 bits, code de livraison accepté seulement depuis le compte du bénévole de la mission, 5 essais au maximum |
 
 ## Cycle de vie d'un don
 

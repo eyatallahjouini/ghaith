@@ -57,18 +57,40 @@ public class DonDao extends GenericDao<Don> {
     }
 
     /**
-     * Les dons valides qu'un benevole peut transporter : pas les siens,
+     * Les dons valides et attribues a un beneficiaire qu'un benevole peut transporter : pas les siens,
      * et UNIQUEMENT ceux de son gouvernorat (regle de zone, appliquee ici dans la requete
      * et revérifiee dans DonService.accepterMission).
      */
     public List<Don> disponiblesPour(Long utilisateurId, Gouvernorat gouvernorat) {
         return em().createQuery(
-                "SELECT d FROM Don d JOIN FETCH d.association a " +
+                "SELECT d FROM Don d JOIN FETCH d.association a JOIN d.beneficiaire b " +
                 "WHERE d.statut = :statut AND d.donateur.id <> :moi AND d.gouvernorat = :gouvernorat " +
+                "AND (b.utilisateur.id IS NULL OR b.utilisateur.id <> :moi) " +
                 "ORDER BY d.dateLimite ASC NULLS LAST, d.dateCreation ASC", Don.class)
             .setParameter("statut", StatutDon.VALIDE)
             .setParameter("moi", utilisateurId)
             .setParameter("gouvernorat", gouvernorat)
+            .getResultList();
+    }
+
+    /** Les dons encore sans beneficiaire que cet utilisateur peut demander, dans son gouvernorat. */
+    public List<Don> aDemander(Long utilisateurId, Gouvernorat gouvernorat) {
+        return em().createQuery(
+                "SELECT d FROM Don d WHERE d.statut = :statut AND d.beneficiaire IS NULL " +
+                "AND d.donateur.id <> :moi AND d.gouvernorat = :gouvernorat " +
+                "AND NOT EXISTS (SELECT x FROM Demande x WHERE x.don = d AND x.demandeur.id = :moi) " +
+                "ORDER BY d.dateCreation DESC", Don.class)
+            .setParameter("statut", StatutDon.VALIDE)
+            .setParameter("moi", utilisateurId)
+            .setParameter("gouvernorat", gouvernorat)
+            .getResultList();
+    }
+
+    /** Jointure : les dons attribues a la personne qui a ce compte. */
+    public List<Don> destinesA(Long utilisateurId) {
+        return em().createQuery(
+                "SELECT d FROM Don d JOIN d.beneficiaire b WHERE b.utilisateur.id = :id ORDER BY d.dateMaj DESC", Don.class)
+            .setParameter("id", utilisateurId)
             .getResultList();
     }
 

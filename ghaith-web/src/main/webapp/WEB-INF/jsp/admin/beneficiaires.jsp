@@ -4,8 +4,8 @@
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
 <h1>Bénéficiaires</h1>
-<p class="muted">Les bénéficiaires n'ont pas de compte : chacun reçoit un <strong>lien secret</strong> personnel
-  pour suivre ses dons. Si un lien a été partagé par erreur, générez-en un nouveau : l'ancien cesse de fonctionner.</p>
+<p class="muted">Ceux qui ont un compte suivent leurs dons sur le site. Pour les autres, envoyez leur <strong>lien secret</strong>
+  personnel. Si un lien a été partagé par erreur, générez-en un nouveau : l'ancien cesse de fonctionner.</p>
 
 <div class="deux-colonnes">
   <div class="table-wrap carte" style="padding:0">
@@ -15,7 +15,8 @@
         <c:set var="lien" value="${baseUrl}/beneficiaire?t=${b.token}" />
         <tr>
           <td><strong><c:out value="${b.nom}" /></strong>
-            <div class="small muted"><c:out value="${b.adresse}" />, <c:out value="${b.ville}" /> · <c:out value="${b.telephone}" /></div></td>
+            <div class="small muted"><c:out value="${b.adresse}" />, <c:out value="${b.ville}" /> · <c:out value="${b.telephone}" /></div>
+              <c:if test="${not empty b.utilisateur}"><div class="small">Compte&nbsp;: <c:out value="${b.utilisateur.email}" /></div></c:if></td>
           <td class="small"><c:out value="${b.association.nom}" /></td>
           <td><a class="small" href="<c:out value='${lien}'/>" target="_blank" rel="noopener">Ouvrir</a>
             <button class="btn btn-secondaire btn-petit" type="button" onclick="navigator.clipboard.writeText(this.dataset.lien);this.textContent='Copié ✓'"

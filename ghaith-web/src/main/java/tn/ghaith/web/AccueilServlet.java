@@ -46,7 +46,9 @@ public class AccueilServlet extends BaseServlet {
         req.setAttribute("mesDons", donDao.parDonateur(moi.getId()).stream().limit(5).collect(Collectors.toList()));
         req.setAttribute("missionsEnCours", missions.stream()
                 .filter(m -> m.getStatut() == StatutMission.EN_COURS).collect(Collectors.toList()));
-        req.setAttribute("nbDisponibles", donDao.disponiblesPour(moi.getId(), null).size());
+        req.setAttribute("nbDisponibles", donDao.disponiblesPour(moi.getId(), moi.getGouvernorat()).size());
+        req.setAttribute("aRecevoir", donDao.destinesA(moi.getId()).stream()
+                .filter(d -> !d.getStatut().isFinal()).collect(Collectors.toList()));
         req.setAttribute("notifications", notificationDao.dernieres(moi.getId(), 5));
         vue(req, resp, "tableau-de-bord");
     }

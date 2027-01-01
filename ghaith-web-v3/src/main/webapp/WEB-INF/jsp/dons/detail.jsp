@@ -82,7 +82,7 @@
         <c:if test="${not empty don.association}">
           <dt><svg class="ic"><use href="#i-association"/></svg>Association</dt><dd><c:out value="${don.association.nom}" /> (<c:out value="${don.association.ville}" />)</dd>
         </c:if>
-        <c:if test="${not empty don.beneficiaire}">
+        <c:if test="${not empty don.beneficiaire and (moi.admin or estTransporteur)}">
           <dt><svg class="ic"><use href="#i-beneficiaire"/></svg>Bénéficiaire</dt><dd><c:out value="${don.beneficiaire.nom}" /> · <c:out value="${don.beneficiaire.adresse}" />, <c:out value="${don.beneficiaire.ville}" /></dd>
         </c:if>
       </dl>
@@ -110,7 +110,7 @@
           <div class="champ">
             <label for="beneficiaireId">Bénéficiaire (facultatif)</label>
             <select id="beneficiaireId" name="beneficiaireId">
-              <option value="">À définir par l'association</option>
+              <option value="">Aucun : les familles pourront le demander</option>
               <c:forEach var="b" items="${beneficiaires}">
                 <option value="${b.id}"><c:out value="${b.nom}" /> (<c:out value="${b.association.nom}" />)</option>
               </c:forEach>
@@ -134,6 +134,54 @@
       </section>
     </c:if>
 
+    <%-- ===== Administrateur : demandes recues, ou attribution a une famille sans compte ===== --%>
+    <c:if test="${moi.admin and don.ouvertAuxDemandes}">
+      <section class="carte accent" data-reveal="droite">
+        <div class="carte-tete"><h2><svg class="ic"><use href="#i-beneficiaire"/></svg>Demandes reçues</h2></div>
+        <p class="small muted">Vérifiez avec <strong><c:out value="${don.association.nom}" /></strong> (<c:out value="${don.association.telephone}" />) avant d'accepter.</p>
+        <c:set var="nbAttente" value="0" />
+        <c:forEach var="x" items="${demandes}">
+          <c:if test="${x.statut.name() == 'EN_ATTENTE'}">
+            <c:set var="nbAttente" value="${nbAttente + 1}" />
+            <div style="border-top:1px solid var(--line, #dde5e7);padding:16px 0">
+              <strong><c:out value="${x.demandeur.nomComplet}" /></strong> <span class="small muted">· <c:out value="${x.demandeur.telephone}" /> · ${g:date(x.dateCreation)}</span>
+              <p style="margin:8px 0"><c:out value="${x.raison}" /></p>
+              <p class="small muted">Adresse&nbsp;: <c:out value="${x.adresse}" /></p>
+              <form method="post" action="${ctx}/admin/demandes/accepter" style="margin-bottom:8px">
+                <input type="hidden" name="csrf" value="${csrf}">
+                <input type="hidden" name="id" value="${x.id}">
+                <button class="btn btn-bloc" type="submit">Accepter cette demande</button>
+              </form>
+              <details>
+                <summary class="small">Refuser</summary>
+                <form method="post" action="${ctx}/admin/demandes/refuser" style="margin-top:8px">
+                  <input type="hidden" name="csrf" value="${csrf}">
+                  <input type="hidden" name="id" value="${x.id}">
+                  <div class="champ"><label for="motif${x.id}" class="obligatoire">Motif (envoyé à la personne)</label>
+                    <textarea id="motif${x.id}" name="motif" required maxlength="500"></textarea></div>
+                  <button class="btn btn-danger btn-bloc" type="submit">Refuser la demande</button>
+                </form>
+              </details>
+            </div>
+          </c:if>
+        </c:forEach>
+        <c:if test="${nbAttente == 0}"><p class="muted">Aucune demande pour l'instant.</p></c:if>
+        <details>
+          <summary class="small">Attribuer à une famille sans compte</summary>
+          <form method="post" action="${ctx}/admin/dons/attribuer" style="margin-top:8px">
+            <input type="hidden" name="csrf" value="${csrf}">
+            <input type="hidden" name="id" value="${don.id}">
+            <div class="champ"><label for="attribuerA" class="obligatoire">Bénéficiaire suivi par l'association</label>
+              <select id="attribuerA" name="beneficiaireId" required>
+                <option value="">Choisir…</option>
+                <c:forEach var="b" items="${beneficiaires}"><c:if test="${b.association.id == don.association.id}"><option value="${b.id}"><c:out value="${b.nom}" /></option></c:if></c:forEach>
+              </select></div>
+            <button class="btn btn-secondaire btn-bloc" type="submit">Attribuer</button>
+          </form>
+        </details>
+      </section>
+    </c:if>
+
     <c:if test="${moi.admin and s == 'LITIGE'}">
       <section class="carte accent" data-reveal="droite">
         <div class="carte-tete"><h2><svg class="ic"><use href="#i-alerte"/></svg>Clore le litige</h2></div>
@@ -150,7 +198,7 @@
     </c:if>
 
     <%-- ===== Bénévole : accepter la mission ===== --%>
-    <c:if test="${s == 'VALIDE' and not estDonateur and not moi.admin}">
+    <c:if test="${don.pretATransporter and not estDonateur and not moi.admin}">
       <section class="carte accent" data-reveal="droite">
         <div class="carte-tete"><h2><svg class="ic"><use href="#i-camion"/></svg>Transporter ce don</h2></div>
         <c:choose>

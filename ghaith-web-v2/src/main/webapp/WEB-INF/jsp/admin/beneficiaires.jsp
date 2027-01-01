@@ -5,8 +5,8 @@
 
 <div class="entete-page">
   <div><h1>Bénéficiaires</h1>
-    <p class="sous" style="max-width:70ch">Les bénéficiaires n'ont pas de compte&nbsp;: chacun reçoit un <strong>lien secret</strong> personnel
-      pour suivre ses dons. Si un lien a été partagé par erreur, générez-en un nouveau&nbsp;: l'ancien cesse de fonctionner.</p></div>
+    <p class="sous" style="max-width:70ch">Ceux qui ont un compte suivent leurs dons sur le site. Pour les autres, envoyez leur <strong>lien secret</strong>
+      personnel. Si un lien a été partagé par erreur, générez-en un nouveau&nbsp;: l'ancien cesse de fonctionner.</p></div>
 </div>
 
 <div class="deux-colonnes">
@@ -18,7 +18,8 @@
           <c:set var="lien" value="${baseUrl}/beneficiaire?t=${b.token}" />
           <tr>
             <td><strong><c:out value="${b.nom}" /></strong>
-              <div class="small muted"><c:out value="${b.adresse}" />, <c:out value="${b.ville}" /> · <c:out value="${b.telephone}" /></div></td>
+              <div class="small muted"><c:out value="${b.adresse}" />, <c:out value="${b.ville}" /> · <c:out value="${b.telephone}" /></div>
+              <c:if test="${not empty b.utilisateur}"><div class="small">Compte&nbsp;: <c:out value="${b.utilisateur.email}" /></div></c:if></td>
             <td class="small"><c:out value="${b.association.nom}" /></td>
             <td style="white-space:nowrap">
               <a class="btn btn-fantome btn-petit btn-icone anime" href="<c:out value='${lien}'/>" target="_blank" rel="noopener" aria-label="Ouvrir le lien" title="Ouvrir"><svg class="ic trace"><use href="#i-lien"/></svg></a>

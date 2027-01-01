@@ -49,6 +49,18 @@
       </c:choose>
     </section>
 
+    <c:if test="${not empty demandes}">
+      <section class="carte accent" data-reveal>
+        <div class="carte-tete"><h2><svg class="ic"><use href="#i-beneficiaire"/></svg>Demandes à étudier <span class="pastille">${fn:length(demandes)}</span></h2></div>
+        <ul class="journal">
+          <c:forEach var="x" items="${demandes}">
+            <li><a href="${ctx}/dons/detail?id=${x.don.id}"><c:out value="${x.don.titre}" /></a>
+              <div class="quand"><c:out value="${x.demandeur.nomComplet}" /> · ${g:date(x.dateCreation)}</div></li>
+          </c:forEach>
+        </ul>
+      </section>
+    </c:if>
+
     <c:if test="${not empty litiges}">
       <section class="carte accent" data-reveal>
         <div class="carte-tete"><h2><svg class="ic"><use href="#i-alerte"/></svg>Litiges à traiter</h2></div>

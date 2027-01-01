@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tn.ghaith.dao.AssociationDao;
 import tn.ghaith.dao.BeneficiaireDao;
+import tn.ghaith.dao.DemandeDao;
 import tn.ghaith.dao.DonDao;
 import tn.ghaith.dao.VehiculeDao;
 import tn.ghaith.model.*;
@@ -37,6 +38,7 @@ public class DonServlet extends BaseServlet {
     private final VehiculeDao vehiculeDao = new VehiculeDao();
     private final AssociationDao associationDao = new AssociationDao();
     private final BeneficiaireDao beneficiaireDao = new BeneficiaireDao();
+    private final DemandeDao demandeDao = new DemandeDao();
     private final DonService donService = new DonService();
 
     @Override
@@ -128,8 +130,8 @@ public class DonServlet extends BaseServlet {
         boolean estDonateur = don.getDonateur().getId().equals(moi.getId());
         boolean estTransporteur = don.getMissions().stream()
                 .anyMatch(m -> m.getTransporteur().getId().equals(moi.getId()));
-        // Un don valide n'est visible que des benevoles de son gouvernorat (regle de zone)
-        boolean visibleCommeBenevole = don.getStatut() == StatutDon.VALIDE && don.getGouvernorat() == moi.getGouvernorat();
+        // Un don pret a transporter n'est visible que des benevoles de son gouvernorat (regle de zone)
+        boolean visibleCommeBenevole = don.isPretATransporter() && !don.estDestineA(moi) && don.getGouvernorat() == moi.getGouvernorat();
         if (!moi.isAdmin() && !estDonateur && !estTransporteur && !visibleCommeBenevole) {
             throw MetierException.interdit("Ce don n'est pas visible pour vous.");
         }
@@ -138,7 +140,7 @@ public class DonServlet extends BaseServlet {
         req.setAttribute("estDonateur", estDonateur);
         req.setAttribute("estTransporteur", estTransporteur);
 
-        if (don.getStatut() == StatutDon.VALIDE && !estDonateur && !moi.isAdmin()) {
+        if (don.isPretATransporter() && !estDonateur && !moi.isAdmin()) {
             // Seuls les vehicules dont la capacite (kg) suffit pour le poids du don sont proposes
             List<Vehicule> compatibles = vehiculeDao.actifsDe(moi.getId()).stream()
                     .filter(v -> DonService.peutPorter(v, don))
@@ -148,6 +150,7 @@ public class DonServlet extends BaseServlet {
         }
         if (moi.isAdmin()) {
             req.setAttribute("associations", associationDao.actives());
+            req.setAttribute("demandes", demandeDao.parDon(don.getId()));
             req.setAttribute("beneficiaires", beneficiaireDao.tousAvecAssociation());
         }
         vue(req, resp, "dons/detail");

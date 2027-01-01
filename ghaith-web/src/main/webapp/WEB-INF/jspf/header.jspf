@@ -35,6 +35,7 @@
       <c:when test="${not empty u}">
         <a href="${ctx}/" class="${menu == 'accueil' ? 'actif' : ''}">Accueil</a>
         <a href="${ctx}/dons" class="${menu == 'dons' ? 'actif' : ''}">Mes dons</a>
+        <a href="${ctx}/demandes" class="${menu == 'demandes' ? 'actif' : ''}">Recevoir un don</a>
         <a href="${ctx}/missions" class="${menu == 'missions' ? 'actif' : ''}">Missions</a>
       </c:when>
     </c:choose>

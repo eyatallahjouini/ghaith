@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Filtre n°2 : controle d'acces des pages.
- * - pages publiques : accueil, connexion, inscription, lien beneficiaire, confirmation par QR, ressources statiques
+ * - pages publiques : accueil, connexion, inscription, lien beneficiaire, ressources statiques
  * - /admin/*        : profil ADMIN obligatoire (sinon erreur 403)
  * - tout le reste   : il faut etre connecte (sinon redirection vers /login)
  * L'API /api/* a son propre filtre (ApiAuthFilter) qui repond en JSON.
@@ -77,7 +77,7 @@ public class AuthFilter implements Filter {
     private static boolean estPublic(String chemin) {
         return chemin.isEmpty() || chemin.equals("/")
                 || chemin.equals("/login") || chemin.equals("/inscription")
-                || chemin.startsWith("/beneficiaire") || chemin.startsWith("/confirmation")
+                || chemin.startsWith("/beneficiaire")
                 || chemin.startsWith("/assets/") || chemin.equals("/favicon.ico")
                 || chemin.startsWith("/WEB-INF/jsp/erreur");
     }

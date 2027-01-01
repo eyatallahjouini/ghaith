@@ -804,3 +804,11 @@ html.premiere .sidebar .sb-lien{animation:entre-droite .5s var(--ease) both;anim
 @media (max-width:960px){.objets{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.auth-visuel .mosaique{display:none}}
 @media (max-width:640px){.hero{padding-top:96px}.objets{gap:var(--sp-3)}.objet h3{margin:var(--sp-3) var(--sp-3) 2px;font-size:.95rem}.objet p{margin:0 var(--sp-3);font-size:.8rem}}
+
+/* Écran peu haut (1366 x 768) : tout le menu reste visible */
+@media (max-height:720px) and (min-width:961px){
+  .sb-pluie{display:none}
+  .sb-nav{padding-block:var(--sp-2)}
+  .sb-lien,.sb-indicateur{height:38px}
+  .sb-groupe{padding-block:var(--sp-2) 4px}
+}

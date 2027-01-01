@@ -32,6 +32,8 @@ import java.util.Map;
  *   walid@ghaith.tn      / Ghaith@2026   benevole (camionnette 1200 kg), Sfax
  *   ines@ghaith.tn       / Ghaith@2026   donatrice, Sousse
  *   mehdi@ghaith.tn      / Ghaith@2026   benevole (voiture 350 kg), Sousse, SUSPENDU (litige "Deambulateur")
+ *   salma@ghaith.tn      / Ghaith@2026   beneficiaire (Famille Hamdi), Tunis : elle a le code de la machine a laver
+ *   nadia@ghaith.tn      / Ghaith@2026   demande un don, Sousse
  */
 public final class DonneesDemo {
 
@@ -61,6 +63,8 @@ public final class DonneesDemo {
         Utilisateur ines = utilisateur("Mansouri", "Inès", "ines@ghaith.tn", "29555666", Gouvernorat.SOUSSE, MDP_UTILISATEURS, Role.UTILISATEUR);
         Utilisateur karim = utilisateur("Bouaziz", "Karim", "karim@ghaith.tn", "50666777", Gouvernorat.TUNIS, MDP_UTILISATEURS, Role.UTILISATEUR);
         Utilisateur walid = utilisateur("Hammami", "Walid", "walid@ghaith.tn", "97777888", Gouvernorat.SFAX, MDP_UTILISATEURS, Role.UTILISATEUR);
+        Utilisateur salma = utilisateur("Hamdi", "Salma", "salma@ghaith.tn", "20123456", Gouvernorat.TUNIS, MDP_UTILISATEURS, Role.UTILISATEUR);
+        Utilisateur nadia = utilisateur("Chebbi", "Nadia", "nadia@ghaith.tn", "23666111", Gouvernorat.SOUSSE, MDP_UTILISATEURS, Role.UTILISATEUR);
 
         // Vehicules : plaques au format tunisien, capacite en kg
         Vehicule vYoussef = vehicule(youssef, TypeVehicule.CAMIONNETTE, "Isuzu D-Max", "215 TU 4521", 1000);
@@ -81,6 +85,7 @@ public final class DonneesDemo {
 
         Beneficiaire bFamilleH = beneficiaire("Famille Hamdi", "Tunis", "Cité Ettadhamen", "20123456", aTunis,
                 "demo-famille-hamdi-7Qm2xL9pR4vT8sK1");
+        bFamilleH.setUtilisateur(salma);
         Beneficiaire bFoyer = beneficiaire("Foyer des jeunes d'El Omrane", "Tunis", "El Omrane", "71888999", aTunis,
                 "demo-foyer-el-omrane-3Hc6nW1yZ5bJ2dF0");
         Beneficiaire bEcole = beneficiaire("École primaire de Agareb", "Sfax", "Agareb", "74777888", aSfax,
@@ -158,6 +163,13 @@ public final class DonneesDemo {
         d = don(ines, "Vêtements femme", CategorieDon.VETEMENTS, "2 sacs", 6,
                 "Rue de Monastir, Sahloul, Sousse", Gouvernorat.SOUSSE, maintenant.minusDays(1));
         cheminComplet(d, admin, aSousse, null, null, null, StatutDon.VALIDE);
+        // Ce don n'a pas encore de beneficiaire : Nadia le demande, l'admin doit repondre
+        Demande demande = new Demande();
+        demande.setDon(d);
+        demande.setDemandeur(nadia);
+        demande.setRaison("Je cherche un travail et je n'ai pas de vêtements corrects pour les entretiens.");
+        demande.setAdresse("Cité Riadh, Sousse");
+        em().persist(demande);
 
         d = don(amira, "Cuisinière à gaz", CategorieDon.ELECTROMENAGER, "1 cuisinière", 40,
                 "Route de Gremda km 4, Sfax", Gouvernorat.SFAX, maintenant.minusDays(1));
@@ -183,6 +195,8 @@ public final class DonneesDemo {
 
         // ------------------------------------------------ Quelques notifications
         notifier(sarra, "Votre don « Machine à laver » a été livré. En attente de la confirmation du bénéficiaire.", "/dons");
+        notifier(salma, "« Machine à laver » a été livrée. Donnez votre code de livraison au bénévole.", "/demandes");
+        notifier(admin, "Nadia Chebbi demande le don « Vêtements femme ».", "/admin");
         notifier(youssef, "Nouvelles missions disponibles à Tunis : « Pâtes, riz et huile », « Sacs de semoule et de farine ».", "/missions");
         notifier(admin, "2 dons attendent votre validation.", "/admin/dons?statut=PROPOSE");
         notifier(admin, "Litige signalé sur « Déambulateur » (Mehdi Gharbi est suspendu).", "/admin/dons?statut=LITIGE");

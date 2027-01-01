@@ -29,7 +29,9 @@ public class AdminServlet extends BaseServlet {
     private final AssociationDao associationDao = new AssociationDao();
     private final BeneficiaireDao beneficiaireDao = new BeneficiaireDao();
     private final UtilisateurDao utilisateurDao = new UtilisateurDao();
+    private final DemandeDao demandeDao = new DemandeDao();
     private final DonService donService = new DonService();
+    private final DemandeService demandeService = new DemandeService();
     private final AssociationService associationService = new AssociationService();
     private final UtilisateurService utilisateurService = new UtilisateurService();
     private final StatsClient statsClient = new StatsClient();
@@ -42,6 +44,7 @@ public class AdminServlet extends BaseServlet {
                 req.setAttribute("parStatut", donDao.compterParStatut());
                 req.setAttribute("aValider", donDao.parStatut(StatutDon.PROPOSE));
                 req.setAttribute("litiges", donDao.parStatut(StatutDon.LITIGE));
+                req.setAttribute("demandes", demandeDao.enAttente());
                 req.setAttribute("journal", historiqueDao.derniers(15));
                 req.setAttribute("nbUtilisateurs", utilisateurDao.compter());
                 vue(req, resp, "admin/tableau-de-bord");
@@ -104,8 +107,31 @@ public class AdminServlet extends BaseServlet {
                 AssociationPartenaire a = associationDao.trouver(Validation.id(req.getParameter("associationId"))).orElse(null);
                 Beneficiaire b = beneficiaireDao.trouver(Validation.id(req.getParameter("beneficiaireId"))).orElse(null);
                 donService.valider(admin, don, a, b);
-                succes(req, "Don validé : il est maintenant visible par les bénévoles.");
+                succes(req, b == null ? "Don validé : les familles du gouvernorat peuvent maintenant le demander."
+                        : "Don validé : il est maintenant visible par les bénévoles.");
                 rediriger(req, resp, "/dons/detail?id=" + don.getId());
+                break;
+            }
+            case "/dons/attribuer": {
+                Don don = chargerDon(req);
+                donService.attribuer(admin, don,
+                        beneficiaireDao.trouver(Validation.id(req.getParameter("beneficiaireId"))).orElse(null));
+                succes(req, "Don attribué : il est maintenant visible par les bénévoles.");
+                rediriger(req, resp, "/dons/detail?id=" + don.getId());
+                break;
+            }
+            case "/demandes/accepter": {
+                Demande d = chargerDemande(req);
+                demandeService.accepter(admin, d);
+                succes(req, "Demande acceptée : le don est maintenant visible par les bénévoles.");
+                rediriger(req, resp, "/dons/detail?id=" + d.getDon().getId());
+                break;
+            }
+            case "/demandes/refuser": {
+                Demande d = chargerDemande(req);
+                demandeService.refuser(admin, d, req.getParameter("motif"));
+                succes(req, "Demande refusée, la personne est prévenue.");
+                rediriger(req, resp, "/dons/detail?id=" + d.getDon().getId());
                 break;
             }
             case "/dons/refuser": {
@@ -167,6 +193,11 @@ public class AdminServlet extends BaseServlet {
     private Don chargerDon(HttpServletRequest req) {
         return donDao.trouver(Validation.id(req.getParameter("id")))
                 .orElseThrow(() -> MetierException.introuvable("Don"));
+    }
+
+    private Demande chargerDemande(HttpServletRequest req) {
+        return demandeDao.trouver(Validation.id(req.getParameter("id")))
+                .orElseThrow(() -> MetierException.introuvable("Demande"));
     }
 
     private static String baseUrl(HttpServletRequest req) {

@@ -181,7 +181,7 @@
   // Légère inclinaison 3D des cartes de don au survol
   function initInclinaison() {
     if (calme || !window.matchMedia('(hover: hover)').matches) return;
-    tous('.don-carte').forEach(function (c) {
+    tous('a.don-carte').forEach(function (c) {
       c.addEventListener('pointermove', function (e) {
         var r = c.getBoundingClientRect();
         var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;

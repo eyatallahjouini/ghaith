@@ -14,6 +14,7 @@
         <class>tn.ghaith.model.Beneficiaire</class>
         <class>tn.ghaith.model.Don</class>
         <class>tn.ghaith.model.Photo</class>
+        <class>tn.ghaith.model.Demande</class>
         <class>tn.ghaith.model.Mission</class>
         <class>tn.ghaith.model.Notification</class>
         <class>tn.ghaith.model.Historique</class>

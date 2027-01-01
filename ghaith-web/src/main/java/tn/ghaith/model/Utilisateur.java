@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Un compte de la plateforme. Un UTILISATEUR peut etre donateur ET transporteur
- * (il devient transporteur des qu'il declare un vehicule). L'ADMIN valide les dons.
+ * Un compte de la plateforme. Un UTILISATEUR peut donner, transporter
+ * (des qu'il declare un vehicule) et demander a recevoir un don. L'ADMIN valide les dons.
  */
 @Entity
 @Table(name = "utilisateur")

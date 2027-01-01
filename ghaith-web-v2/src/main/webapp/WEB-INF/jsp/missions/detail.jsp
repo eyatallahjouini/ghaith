@@ -84,37 +84,44 @@
   </div>
 
   <div>
-    <section class="carte etape-mission ${mission.qrUtilise ? 'terminee' : ''}" data-reveal="droite">
-      <div class="carte-tete"><h2><span class="numero">3</span>QR code de confirmation</h2></div>
+    <section class="carte etape-mission ${s == 'CONFIRME' ? 'terminee' : ''}" data-reveal="droite">
+      <div class="carte-tete"><h2><span class="numero">3</span>Code du bénéficiaire</h2></div>
       <c:choose>
         <c:when test="${empty mission.qrToken}">
-          <div class="etat-vide" style="padding:24px 8px"><svg class="ic ic-xl"><use href="#i-qr"/></svg><p>Le QR code apparaît après la récupération du don.</p></div>
+          <div class="etat-vide" style="padding:24px 8px"><svg class="ic ic-xl"><use href="#i-cle"/></svg><p>Le bénéficiaire reçoit son code après la récupération du don.</p></div>
         </c:when>
         <c:when test="${mission.qrUtilise}">
-          <div class="etat-vide" style="padding:24px 8px"><svg class="ic ic-xl" style="color:var(--s-confirme-d)"><use href="#i-ok"/></svg><p>QR code utilisé&nbsp;: le bénéficiaire a répondu.</p></div>
+          <div class="etat-vide" style="padding:24px 8px"><svg class="ic ic-xl" style="color:var(--s-confirme-d)"><use href="#i-ok"/></svg><p>Le bénéficiaire a répondu.</p></div>
         </c:when>
-        <c:when test="${not mission.qrValide}">
-          <p class="muted">Ce QR code a expiré le ${g:date(mission.qrExpiration)}.</p>
-          <c:if test="${monTour}">
+        <c:when test="${mission.codeBloque and not moi.admin}">
+          <p class="muted">Trop de codes faux&nbsp;: le code est bloqué. L'administrateur est prévenu et va en générer un nouveau.</p>
+        </c:when>
+        <c:when test="${not mission.qrValide or mission.codeBloque}">
+          <p class="muted">${mission.codeBloque ? 'Le code est bloqué après trop de codes faux.' : 'Le code du bénéficiaire a expiré.'}</p>
+          <c:if test="${monTour or moi.admin}">
             <form method="post" action="${ctx}/missions/nouveau-qr">
               <input type="hidden" name="csrf" value="${csrf}">
               <input type="hidden" name="id" value="${mission.id}">
-              <button class="btn btn-bloc anime" type="submit"><svg class="ic tourne"><use href="#i-qr"/></svg>Générer un nouveau QR code</button>
+              <button class="btn btn-bloc" type="submit">Envoyer un nouveau code au bénéficiaire</button>
             </form>
           </c:if>
         </c:when>
+        <c:when test="${moi.admin}">
+          <p class="muted">Code à donner au bénéficiaire s'il n'a pas accès à sa page&nbsp;:</p>
+          <p class="code-court" style="font-size:2rem;font-weight:700;letter-spacing:.3em;margin:0;text-align:center"><c:out value="${mission.codeCourt}" /></p>
+        </c:when>
+        <c:when test="${monTour and s == 'LIVRE'}">
+          <p class="muted">Demandez son code au bénéficiaire&nbsp;: il le voit sur sa page. Vous pouvez aussi scanner son QR code avec votre téléphone.</p>
+          <form method="post" action="${ctx}/missions/code">
+            <input type="hidden" name="csrf" value="${csrf}">
+            <input type="hidden" name="id" value="${mission.id}">
+            <div class="champ"><label for="code" class="obligatoire">Code à 6 chiffres</label>
+              <input type="text" id="code" name="code" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="123456" autocomplete="off"></div>
+            <button class="btn btn-bloc" type="submit">Confirmer la livraison</button>
+          </form>
+        </c:when>
         <c:otherwise>
-          <div class="qr-boite">
-            <div class="qr-cadre"><img src="${ctx}/missions/qr?id=${mission.id}" alt="QR code de confirmation de livraison" width="220" height="220"><span class="scan" aria-hidden="true"></span></div>
-            <p class="small" style="margin:0">Ou code de livraison&nbsp;:</p>
-            <p class="code-court" style="font-size:2rem;font-weight:700;letter-spacing:.3em;margin:0"><c:out value="${mission.codeCourt}" /></p>
-            <span class="badge s-AFFECTE sans-point">À usage unique · jusqu'au ${g:date(mission.qrExpiration)}</span>
-            <p class="small muted" style="margin:0">À la livraison, le bénéficiaire scanne le QR code, ou saisit ces 6 chiffres sur la page de son lien personnel.</p>
-            <details style="width:100%;text-align:left">
-              <summary class="small">Lien du QR code (sans scanner)</summary>
-              <p class="lien-copie"><a href="<c:out value='${lienConfirmation}'/>" target="_blank" rel="noopener"><c:out value="${lienConfirmation}" /></a></p>
-            </details>
-          </div>
+          <div class="etat-vide" style="padding:24px 8px"><svg class="ic ic-xl"><use href="#i-cle"/></svg><p>Enregistrez d'abord la livraison avec une photo, puis demandez son code au bénéficiaire.</p></div>
         </c:otherwise>
       </c:choose>
     </section>

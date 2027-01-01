@@ -1,6 +1,6 @@
 package tn.ghaith.model;
 
-/** Les deux profils de compte. Le beneficiaire n'a pas de compte (lien secret). */
+/** Les deux profils de compte. Un utilisateur peut donner, transporter et demander un don. */
 public enum Role {
     UTILISATEUR("Utilisateur"),
     ADMIN("Administrateur");

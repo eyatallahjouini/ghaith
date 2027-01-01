@@ -100,6 +100,8 @@
           <svg class="ic saut"><use href="#i-accueil"/></svg><span class="libelle">Accueil</span></a>
         <a href="${ctx}/dons" data-titre="Mes dons" class="sb-lien anime ${menu == 'dons' ? 'actif' : ''}" ${menu == 'dons' ? 'aria-current="page"' : ''}>
           <svg class="ic saut"><use href="#i-don"/></svg><span class="libelle">Mes dons</span></a>
+        <a href="${ctx}/demandes" data-titre="Recevoir un don" class="sb-lien anime ${menu == 'demandes' ? 'actif' : ''}" ${menu == 'demandes' ? 'aria-current="page"' : ''}>
+          <svg class="ic bat"><use href="#i-beneficiaire"/></svg><span class="libelle">Recevoir un don</span></a>
         <a href="${ctx}/missions" data-titre="Missions" class="sb-lien anime ${menu == 'missions' ? 'actif' : ''}" ${menu == 'missions' ? 'aria-current="page"' : ''}>
           <svg class="ic roule"><use href="#i-camion"/></svg><span class="libelle">Missions</span></a>
         <a href="${ctx}/dons/nouveau" data-titre="Déclarer un don" class="sb-lien anime ${menu == 'nouveau' ? 'actif' : ''}">

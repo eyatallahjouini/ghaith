@@ -1,0 +1,54 @@
+<%-- Un don a recevoir : avancement, photos et code de livraison. Inclus par demandes.jsp (compte)
+     et beneficiaire.jsp (lien secret). Variables : d (le don), urlPhoto, urlQr, urlProbleme, jeton (vide si compte). --%>
+<c:set var="st" value="${d.statut.name()}" />
+<c:set var="m" value="${d.mission}" />
+<div class="carte" id="don-${d.id}">
+  <div class="entete-page" style="margin-bottom:8px">
+    <h2 style="margin:0"><c:out value="${d.titre}" /></h2>
+    <span class="badge badge-${d.statut.couleur}">${d.statut.libelle}</span>
+  </div>
+  <p class="small muted">${d.categorie.libelle} · <c:out value="${d.quantite}" />
+    <c:if test="${not empty m}"> · transporté par <c:out value="${m.transporteur.prenom}" /><c:if test="${st == 'AFFECTE' or st == 'RECUPERE'}"> (<c:out value="${m.transporteur.telephone}" />)</c:if></c:if></p>
+  <div class="galerie" style="margin-bottom:16px">
+    <c:forEach var="p" items="${d.photos}">
+      <figure><img src="${urlPhoto}${p.id}" alt="${p.type.libelle}" loading="lazy">
+        <figcaption>${p.type.libelle}</figcaption></figure>
+    </c:forEach>
+  </div>
+  <c:choose>
+    <c:when test="${st == 'VALIDE'}"><div class="alerte alerte-info"><span>Un bénévole va bientôt prendre ce don en charge.</span></div></c:when>
+    <c:when test="${st == 'AFFECTE'}"><div class="alerte alerte-info"><span>Un bénévole va récupérer ce don chez le donateur.</span></div></c:when>
+    <c:when test="${st == 'CONFIRME'}"><div class="alerte alerte-succes"><span>Reçu et confirmé. Merci&nbsp;!</span></div></c:when>
+    <c:when test="${st == 'LITIGE'}"><div class="alerte alerte-erreur"><span>Votre signalement est en cours de traitement.</span></div></c:when>
+  </c:choose>
+  <c:if test="${st == 'RECUPERE' or st == 'LIVRE'}">
+    <div class="alerte alerte-info"><span><c:choose>
+      <c:when test="${st == 'RECUPERE'}">Le don est en route vers vous.</c:when>
+      <c:otherwise>Le bénévole indique avoir livré ce don.</c:otherwise></c:choose></span></div>
+    <c:choose>
+      <c:when test="${m.codeBloque}"><p class="muted">Ce code est bloqué. L'administrateur est prévenu et va en générer un nouveau.</p></c:when>
+      <c:when test="${not m.qrValide}"><p class="muted">Ce code a expiré. Demandez au bénévole d'en générer un nouveau.</p></c:when>
+      <c:otherwise>
+        <div class="qr" style="text-align:center;margin-bottom:16px">
+          <p style="margin:0"><strong>Votre code de livraison</strong></p>
+          <p class="code-court" style="font-size:2rem;font-weight:700;letter-spacing:.3em;margin:0"><c:out value="${m.codeCourt}" /></p>
+          <img src="${urlQr}${d.id}" alt="QR code de livraison" width="180" height="180">
+          <p class="small muted" style="margin:0">Quand vous avez le don devant vous, montrez ce code au bénévole. Ne le donnez pas avant.</p>
+        </div>
+      </c:otherwise>
+    </c:choose>
+  </c:if>
+  <c:if test="${st == 'LIVRE'}">
+    <details>
+      <summary>Je n'ai rien reçu / il y a un problème</summary>
+      <form method="post" action="${urlProbleme}">
+        <input type="hidden" name="csrf" value="${csrf}">
+        <c:if test="${not empty jeton}"><input type="hidden" name="t" value="<c:out value='${jeton}'/>"></c:if>
+        <input type="hidden" name="donId" value="${d.id}">
+        <div class="champ"><label for="desc${d.id}">Décrivez le problème</label>
+          <textarea id="desc${d.id}" name="description" required maxlength="500"></textarea></div>
+        <button class="btn btn-danger" type="submit">Signaler</button>
+      </form>
+    </details>
+  </c:if>
+</div>

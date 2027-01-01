@@ -19,11 +19,11 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Espace du beneficiaire, SANS compte : tout passe par le jeton secret de son lien.
+ * Espace du beneficiaire qui n'a PAS de compte : tout passe par le jeton secret de son lien.
  *  GET  /beneficiaire?t=JETON              ses dons et leur avancement
  *  GET  /beneficiaire/photo?t=JETON&id=    photo d'un de ses dons
+ *  GET  /beneficiaire/qr?t=JETON&id=       QR code de livraison d'un de ses dons
  *  POST /beneficiaire/litige               signaler un probleme sur un don livre
- *  POST /beneficiaire/code                 confirmer la reception avec le code a 6 chiffres du benevole
  */
 @WebServlet(name = "BeneficiaireServlet", urlPatterns = {"/beneficiaire", "/beneficiaire/*"})
 public class BeneficiaireServlet extends BaseServlet {
@@ -47,6 +47,15 @@ public class BeneficiaireServlet extends BaseServlet {
             PhotoServlet.envoyer(resp, p);
             return;
         }
+        if ("/qr".equals(req.getPathInfo())) {
+            Don don = donDao.trouver(Validation.id(req.getParameter("id"))).orElse(null);
+            if (don == null || don.getBeneficiaire() == null || !don.getBeneficiaire().getId().equals(b.getId())) {
+                introuvable(resp);
+                return;
+            }
+            MissionServlet.envoyerQr(req, resp, don);
+            return;
+        }
         req.setAttribute("beneficiaire", b);
         req.setAttribute("dons", donDao.parTokenBeneficiaire(b.getToken()));
         req.setAttribute("csrf", jetonCsrf(req.getSession()));
@@ -59,13 +68,8 @@ public class BeneficiaireServlet extends BaseServlet {
         Beneficiaire b = chargerParJeton(req);
         Don don = donDao.trouver(Validation.id(req.getParameter("donId")))
                 .orElseThrow(() -> MetierException.introuvable("Don"));
-        if ("/code".equals(req.getPathInfo())) {
-            donService.confirmerParCode(b, don, req.getParameter("code"));
-            succes(req, "Merci ! La réception de « " + don.getTitre() + " » est confirmée.");
-        } else {
-            donService.signalerLitige(b, don, req.getParameter("description"));
-            succes(req, "Votre signalement a été transmis à l'équipe Ghaith.");
-        }
+        donService.signalerLitige(b, don, req.getParameter("description"));
+        succes(req, "Votre signalement a été transmis à l'équipe Ghaith.");
         rediriger(req, resp, "/beneficiaire?t=" + URLEncoder.encode(b.getToken(), StandardCharsets.UTF_8));
     }
 

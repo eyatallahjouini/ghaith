@@ -27,6 +27,7 @@ public class DonService {
 
     private final DonDao donDao = new DonDao();
     private final MissionDao missionDao = new MissionDao();
+    private final DemandeDao demandeDao = new DemandeDao();
     private final NotificationService notifications = new NotificationService();
 
     // ------------------------------------------------------------------ Donateur
@@ -97,22 +98,47 @@ public class DonService {
 
     // ------------------------------------------------------------------ Administrateur
 
-    /** L'admin valide le don et choisit l'association (et eventuellement le beneficiaire). */
+    /**
+     * L'admin valide le don et choisit l'association. S'il connait deja le beneficiaire, il l'indique ;
+     * sinon le don est propose aux utilisateurs du gouvernorat, qui peuvent le demander.
+     */
     public void valider(Utilisateur admin, Don don, AssociationPartenaire association, Beneficiaire beneficiaire) {
         exigerAdmin(admin);
         if (association == null || !association.isActive()) {
             throw new MetierException("Choisissez une association partenaire active.");
         }
-        if (beneficiaire != null && !beneficiaire.getAssociation().getId().equals(association.getId())) {
-            throw new MetierException("Ce bénéficiaire n'est pas suivi par l'association choisie.");
-        }
+        if (beneficiaire != null) verifierBeneficiaire(don, association, beneficiaire);
         JpaUtil.tx(() -> {
             don.setAssociation(association);
             don.setBeneficiaire(beneficiaire);
             changerStatut(don, StatutDon.VALIDE, admin, admin.getNomComplet(),
                     "Validé pour " + association.getNom());
             notifications.notifier(don.getDonateur(),
-                    "Votre don « " + don.getTitre() + " » a été validé. Il attend maintenant un bénévole.",
+                    "Votre don « " + don.getTitre() + " » a été validé. "
+                            + (beneficiaire == null ? "Les familles peuvent maintenant le demander." : "Il attend maintenant un bénévole."),
+                    "/dons/detail?id=" + don.getId());
+            notifierBeneficiaire(don, "Le don « " + don.getTitre() + " » vous est attribué. Un bénévole va bientôt le prendre en charge.");
+        });
+    }
+
+    /**
+     * L'admin attribue a un beneficiaire un don valide qui n'en a pas encore (demande acceptee, ou famille
+     * sans compte). Les autres demandes en attente sont refusees.
+     */
+    public void attribuer(Utilisateur admin, Don don, Beneficiaire beneficiaire) {
+        exigerAdmin(admin);
+        if (beneficiaire == null) throw new MetierException("Choisissez un bénéficiaire.");
+        if (!don.isOuvertAuxDemandes()) throw new MetierException("Ce don a déjà un bénéficiaire ou n'est plus disponible.", 409);
+        verifierBeneficiaire(don, don.getAssociation(), beneficiaire);
+        JpaUtil.tx(() -> {
+            don.setBeneficiaire(beneficiaire);
+            don.setDateMaj(LocalDateTime.now());
+            tracer(don, StatutDon.VALIDE, StatutDon.VALIDE, admin, admin.getNomComplet(), "Attribué à " + beneficiaire.getNom());
+            refuserDemandesRestantes(don, "Ce don a été attribué à une autre personne.");
+            notifierBeneficiaire(don, "Bonne nouvelle : le don « " + don.getTitre()
+                    + " » vous est attribué. Un bénévole va bientôt le prendre en charge.");
+            notifications.notifier(don.getDonateur(),
+                    "Votre don « " + don.getTitre() + " » a trouvé un bénéficiaire. Il attend maintenant un bénévole.",
                     "/dons/detail?id=" + don.getId());
         });
     }
@@ -178,6 +204,9 @@ public class DonService {
         if (don.getDonateur().getId().equals(transporteur.getId())) {
             throw new MetierException("Vous ne pouvez pas transporter votre propre don.");
         }
+        if (don.estDestineA(transporteur)) {
+            throw new MetierException("Ce don vous est destiné : c'est un autre bénévole qui doit vous l'apporter.");
+        }
         if (don.getGouvernorat() != transporteur.getGouvernorat()) {
             throw MetierException.interdit("Ce don se trouve dans le gouvernorat de " + don.getGouvernorat().getLibelle()
                     + " : vous ne pouvez transporter que les dons de votre gouvernorat ("
@@ -208,6 +237,9 @@ public class DonService {
                 throw new MetierException("Trop tard : ce don n'est plus disponible (statut : "
                         + don.getStatut().getLibelle() + "). Un autre bénévole l'a sans doute accepté.", 409);
             }
+            if (don.getBeneficiaire() == null) {
+                throw new MetierException("Ce don n'a pas encore de bénéficiaire : il ne peut pas être transporté.", 409);
+            }
             Mission m = new Mission();
             m.setDon(don);
             m.setTransporteur(transporteur);
@@ -220,6 +252,7 @@ public class DonService {
                     transporteur.getNomComplet() + " va récupérer votre don « " + don.getTitre() + " ». Tél : "
                             + nonNul(transporteur.getTelephone()),
                     "/dons/detail?id=" + don.getId());
+            notifierBeneficiaire(don, transporteur.getPrenom() + " va vous apporter « " + don.getTitre() + " ».");
             return m;
         });
     }
@@ -258,10 +291,12 @@ public class DonService {
             changerStatut(don, StatutDon.RECUPERE, transporteur, transporteur.getNomComplet(), "Don récupéré chez le donateur");
             notifications.notifier(don.getDonateur(), "Votre don « " + don.getTitre() + " » a été récupéré. Merci !",
                     "/dons/detail?id=" + don.getId());
+            notifierBeneficiaire(don, "« " + don.getTitre() + " » est en route. Votre code de livraison est prêt : "
+                    + "donnez-le au bénévole seulement quand vous avez reçu le don.");
         });
     }
 
-    /** Le benevole a depose le don : photo obligatoire. Le beneficiaire doit ensuite scanner le QR code (ou saisir le code). */
+    /** Le benevole a depose le don : photo obligatoire. Il doit ensuite scanner le QR code du beneficiaire (ou saisir son code). */
     public void confirmerLivraison(Utilisateur transporteur, Mission mission, Photo preuve) {
         exigerTransporteur(transporteur, mission);
         if (preuve == null) throw new MetierException("Ajoutez une photo de la livraison.");
@@ -272,81 +307,87 @@ public class DonService {
             mission.setDateLivraison(LocalDateTime.now());
             if (!mission.isQrValide()) genererQr(mission);
             changerStatut(don, StatutDon.LIVRE, transporteur, transporteur.getNomComplet(),
-                    "Livré, en attente de la confirmation du bénéficiaire");
+                    "Livré, en attente du code du bénéficiaire");
             notifications.notifierAdmins("Don « " + don.getTitre() + " » livré, en attente de confirmation.",
                     "/admin/dons?statut=LIVRE");
         });
     }
 
-    /** Nouveau QR code (et nouveau code court) si l'ancien a expire : les anciens deviennent inutilisables. */
-    public void regenererQr(Utilisateur transporteur, Mission mission) {
-        exigerTransporteur(transporteur, mission);
+    /**
+     * Nouveau QR code et nouveau code court : les anciens deviennent inutilisables.
+     * Le benevole peut le demander si le code a expire ; si le code est bloque, seul l'admin le peut.
+     */
+    public void regenererQr(Utilisateur auteur, Mission mission) {
+        if (!auteur.isAdmin()) exigerTransporteur(auteur, mission);
         StatutDon s = mission.getDon().getStatut();
         if (s != StatutDon.RECUPERE && s != StatutDon.LIVRE) {
-            throw new MetierException("Le QR code n'est utile qu'entre la récupération et la confirmation.", 409);
+            throw new MetierException("Le code n'est utile qu'entre la récupération et la confirmation.", 409);
         }
-        JpaUtil.tx(() -> genererQr(mission));
+        if (!auteur.isAdmin() && mission.isCodeBloque()) {
+            throw MetierException.interdit("Code bloqué : seul l'administrateur peut en générer un nouveau.");
+        }
+        JpaUtil.tx(() -> {
+            genererQr(mission);
+            notifierBeneficiaire(mission.getDon(), "Nouveau code de livraison pour « " + mission.getDon().getTitre() + " ».");
+        });
     }
 
-    // ------------------------------------------------------------------ Beneficiaire (sans compte)
+    // ------------------------------------------------------------------ Confirmation de la livraison
 
-    /**
-     * Le beneficiaire a scanne le QR code : il confirme la reception, ou signale un probleme.
-     * Le jeton est a usage unique et expire : on verifie les deux.
+    /*
+     * Le QR code et le code a 6 chiffres sont affiches SEULEMENT chez le beneficiaire (son compte ou son lien secret).
+     * Le benevole ne les voit pas : s'il peut les donner au site, c'est que le beneficiaire les lui a montres.
+     * C'est la preuve que le don est arrive.
      */
-    public Don confirmerParQr(String qrToken, boolean recu, String commentaire) {
+
+    /** Le benevole a scanne le QR code affiche chez le beneficiaire. */
+    public Don confirmerParQr(Utilisateur transporteur, String qrToken) {
         Mission mission = missionDao.parQrToken(qrToken)
                 .orElseThrow(() -> new MetierException("QR code inconnu.", 404));
-        if (mission.isQrUtilise()) throw new MetierException("Ce QR code a déjà été utilisé.", 410);
-        if (!mission.isQrValide()) throw new MetierException("Ce QR code a expiré. Demandez au bénévole d'en générer un nouveau.", 410);
-        Don don = mission.getDon();
-        if (don.getStatut() != StatutDon.LIVRE) {
-            throw new MetierException("Le bénévole doit d'abord enregistrer la livraison (photo) avant votre confirmation.", 409);
-        }
-        String acteur = don.getBeneficiaire() != null ? "Bénéficiaire : " + don.getBeneficiaire().getNom() : "Bénéficiaire";
-        String motif = recu ? null : Validation.obligatoire(commentaire, "Description du problème", 500);
-        return JpaUtil.tx(() -> {
-            mission.setQrUtilise(true);
-            if (recu) {
-                confirmerReception(mission, don, acteur,
-                        commentaire == null || commentaire.isBlank() ? "Réception confirmée par QR code" : commentaire.trim());
-            } else {
-                ouvrirLitige(mission, don, acteur, motif);
-            }
-            return don;
-        });
+        exigerTransporteur(transporteur, mission);
+        verifierCodeUtilisable(mission);
+        return JpaUtil.tx(() -> confirmerReception(mission, "Réception confirmée par QR code"));
     }
 
-    /**
-     * Variante sans scanner : le beneficiaire saisit, sur la page de son lien secret, le code a 6 chiffres
-     * que lui montre le benevole. Memes regles que le QR code : usage unique et expiration.
-     * Il faut a la fois le lien secret ET le code : impossible de deviner le code depuis l'exterieur.
-     */
-    public Don confirmerParCode(Beneficiaire beneficiaire, Don don, String code) {
-        if (don.getBeneficiaire() == null || !don.getBeneficiaire().getId().equals(beneficiaire.getId())) {
-            throw MetierException.interdit("Ce don ne vous est pas destiné.");
-        }
-        Mission mission = don.getMission();
-        if (mission == null || mission.getCodeCourt() == null) {
-            throw new MetierException("Aucun code de livraison n'existe encore pour ce don.", 409);
-        }
-        if (mission.isQrUtilise()) throw new MetierException("Ce code a déjà été utilisé.", 410);
-        if (!mission.isQrValide()) throw new MetierException("Ce code a expiré. Demandez au bénévole d'en générer un nouveau.", 410);
+    /** Variante sans scanner : le benevole saisit le code a 6 chiffres que lui donne le beneficiaire. */
+    public Don confirmerParCode(Utilisateur transporteur, Mission mission, String code) {
+        exigerTransporteur(transporteur, mission);
         String saisi = code == null ? "" : code.replace(" ", "").trim();
-        if (!mission.getCodeCourt().equals(saisi)) {
-            throw new MetierException("Code incorrect : vérifiez les 6 chiffres affichés par le bénévole.");
-        }
-        if (don.getStatut() != StatutDon.LIVRE) {
-            throw new MetierException("Le bénévole doit d'abord enregistrer la livraison (photo) avant votre confirmation.", 409);
-        }
-        return JpaUtil.tx(() -> {
-            mission.setQrUtilise(true); // le QR code et le code court sont consommes ensemble
-            confirmerReception(mission, don, "Bénéficiaire : " + beneficiaire.getNom(), "Réception confirmée par code à 6 chiffres");
-            return don;
+        boolean bon = JpaUtil.tx(() -> {
+            // Verrou sur la mission : deux essais envoyes en meme temps sont bien comptes tous les deux
+            JpaUtil.em().refresh(mission, LockModeType.PESSIMISTIC_WRITE);
+            verifierCodeUtilisable(mission);
+            if (mission.getCodeCourt().equals(saisi)) {
+                confirmerReception(mission, "Réception confirmée par code à 6 chiffres");
+                return true;
+            }
+            mission.setEssaisCode(mission.getEssaisCode() + 1);
+            if (mission.isCodeBloque()) {
+                notifications.notifierAdmins("Code de livraison bloqué sur « " + mission.getDon().getTitre() + " » : "
+                                + transporteur.getNomComplet() + " a saisi " + Mission.ESSAIS_MAX + " codes faux.",
+                        "/missions/detail?id=" + mission.getId());
+            }
+            return false; // pas d'exception ici : elle annulerait le comptage de l'essai
         });
+        if (!bon) {
+            throw new MetierException(mission.isCodeBloque()
+                    ? "Trop de codes faux : le code est bloqué. L'administrateur a été prévenu."
+                    : "Code incorrect. Il vous reste " + (Mission.ESSAIS_MAX - mission.getEssaisCode()) + " essai(s).");
+        }
+        return mission.getDon();
     }
 
-    /** Depuis son lien secret, le beneficiaire peut signaler un probleme sur un don livre. */
+    /** Regles communes au QR code et au code court : usage unique, expiration, livraison deja enregistree. */
+    private static void verifierCodeUtilisable(Mission mission) {
+        if (mission.isQrUtilise()) throw new MetierException("Ce code a déjà été utilisé.", 410);
+        if (mission.isCodeBloque()) throw MetierException.interdit("Code bloqué : contactez l'administrateur.");
+        if (mission.getDon().getStatut() != StatutDon.LIVRE) {
+            throw new MetierException("Enregistrez d'abord la livraison avec une photo.", 409);
+        }
+        if (!mission.isQrValide()) throw new MetierException("Ce code a expiré. Générez-en un nouveau.", 410);
+    }
+
+    /** Depuis son compte ou son lien secret, le beneficiaire peut signaler un probleme sur un don livre. */
     public void signalerLitige(Beneficiaire beneficiaire, Don don, String description) {
         if (don.getBeneficiaire() == null || !don.getBeneficiaire().getId().equals(beneficiaire.getId())) {
             throw MetierException.interdit("Ce don ne vous est pas destiné.");
@@ -357,7 +398,7 @@ public class DonService {
         String d = Validation.obligatoire(description, "Description du problème", 500);
         JpaUtil.tx(() -> {
             Mission m = don.getMission();
-            if (m != null) m.setQrUtilise(true); // le QR ne doit plus permettre de confirmer
+            if (m != null) m.setQrUtilise(true); // le code ne doit plus permettre de confirmer
             ouvrirLitige(m, don, "Bénéficiaire : " + beneficiaire.getNom(), d);
         });
     }
@@ -374,6 +415,7 @@ public class DonService {
                 notifications.notifier(d.getDonateur(),
                         "Votre don « " + d.getTitre() + " » a expiré : personne n'a pu s'en charger à temps.",
                         "/dons/detail?id=" + d.getId());
+                refuserDemandesRestantes(d, "Ce don a expiré.");
             }
         });
         return dons.size();
@@ -382,7 +424,10 @@ public class DonService {
     // ------------------------------------------------------------------ Outils internes
 
     /** Reception confirmee (QR code ou code court) : don CONFIRME, mission terminee, remerciements. */
-    private void confirmerReception(Mission mission, Don don, String acteur, String commentaire) {
+    private Don confirmerReception(Mission mission, String commentaire) {
+        Don don = mission.getDon();
+        String acteur = don.getBeneficiaire() == null ? "Bénéficiaire" : "Bénéficiaire : " + don.getBeneficiaire().getNom();
+        mission.setQrUtilise(true); // le QR code et le code court sont consommes ensemble
         mission.setStatut(StatutMission.TERMINEE);
         mission.setDateConfirmation(LocalDateTime.now());
         changerStatut(don, StatutDon.CONFIRME, null, acteur, commentaire);
@@ -390,6 +435,33 @@ public class DonService {
                 "/dons/detail?id=" + don.getId());
         notifications.notifier(mission.getTransporteur(), "Livraison de « " + don.getTitre() + " » confirmée. Bravo !",
                 "/missions/detail?id=" + mission.getId());
+        notifierBeneficiaire(don, "Vous avez bien reçu « " + don.getTitre() + " ». Merci d'avoir confirmé.");
+        return don;
+    }
+
+    /** Le beneficiaire doit etre suivi par l'association du don, et ne peut pas etre le donateur. */
+    private static void verifierBeneficiaire(Don don, AssociationPartenaire association, Beneficiaire b) {
+        if (!b.getAssociation().getId().equals(association.getId())) {
+            throw new MetierException("Ce bénéficiaire n'est pas suivi par l'association choisie.");
+        }
+        if (b.getUtilisateur() != null && b.getUtilisateur().getId().equals(don.getDonateur().getId())) {
+            throw new MetierException("Le donateur ne peut pas recevoir son propre don.");
+        }
+    }
+
+    private void refuserDemandesRestantes(Don don, String motif) {
+        for (Demande x : demandeDao.parDon(don.getId())) {
+            if (x.getStatut() != StatutDemande.EN_ATTENTE) continue;
+            x.setStatut(StatutDemande.REFUSEE);
+            x.setMotifRefus(motif);
+            notifications.notifier(x.getDemandeur(), "Votre demande pour « " + don.getTitre() + " » n'a pas été retenue : " + motif,
+                    "/demandes");
+        }
+    }
+
+    /** Notification au beneficiaire, s'il a un compte. */
+    private void notifierBeneficiaire(Don don, String message) {
+        if (don.getBeneficiaire() != null) notifications.notifier(don.getBeneficiaire().getUtilisateur(), message, "/demandes");
     }
 
     /**
@@ -441,6 +513,7 @@ public class DonService {
         mission.setCodeCourt(TokenUtil.codeCourt());
         mission.setQrExpiration(LocalDateTime.now().plusHours(QR_VALIDITE_HEURES));
         mission.setQrUtilise(false);
+        mission.setEssaisCode(0);
     }
 
     private void verifierChamps(Don d) {
